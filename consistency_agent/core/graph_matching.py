@@ -214,7 +214,7 @@ class GraphMatcher:
                     status, reason = "confirmed", "Đủ bằng chứng tên + cấu trúc." if ss else "Tên trùng khớp sau chuẩn hóa."
                 elif conf >= self.cand_thr:
                     status = "uncertain"
-                    if ambiguous:
+                    if ambiguous and rival is not None:
                         reason = f"Mơ hồ: '{rival[0]}' có điểm gần bằng ({rival[1]:.2f})."
                     elif ss is None:
                         reason = "Chỉ dựa trên tên gần giống, chưa có bằng chứng cấu trúc."

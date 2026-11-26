@@ -188,6 +188,6 @@ class StrategyDirective(BaseModel):
 class CheckContext(BaseModel):
     model_config = ConfigDict(extra="allow")
 
-    project_id: Optional[str] = None
-    scan_id: Optional[str] = None
+    project_id: str = ""   # rỗng -> lấy project_id trong envelope của SCA
+    scan_id: str = ""      # rỗng -> lấy run_id của SCA hoặc sinh theo thời gian
     commit_hash: str = ""

@@ -45,8 +45,8 @@ def to_design_model(data: Any, rules: Optional[RuleSet] = None) -> DesignModel:
 
     layer_of: dict[str, str] = {}
     for spec in rules.layers:
-        for comp in spec.components:
-            layer_of[comp] = spec.name
+        for comp_id in spec.components:
+            layer_of[comp_id] = spec.name
 
     warnings = list(graph_in.warnings)
     components: dict[str, DesignComponent] = {}

@@ -42,6 +42,8 @@ def extract_file(path: Path, display: str) -> list[dict]:
     deps = []
     for node in ast.walk(tree):
         targets: list[str] = []
+        if not isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
         if isinstance(node, ast.ImportFrom):
             targets = ["." * node.level + (node.module or "")]
         elif isinstance(node, ast.Import):

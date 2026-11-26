@@ -194,7 +194,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[list[str]] = None) -> int:
     for stream in (sys.stdout, sys.stderr):  # console Windows (cp1252) không in được tiếng Việt
         try:
-            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined,union-attr]
         except (AttributeError, ValueError):
             pass
     a = build_parser().parse_args(argv)

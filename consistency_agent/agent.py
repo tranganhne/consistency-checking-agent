@@ -69,8 +69,10 @@ class ConsistencyCheckingAgent:
             self.kb: Optional[KnowledgeStore] = None
         elif isinstance(knowledge, KnowledgeStore):
             self.kb = knowledge
-        else:
-            self.kb = KnowledgeStore(knowledge or self.cfg.kb_path)
+        elif isinstance(knowledge, str) and knowledge:
+            self.kb = KnowledgeStore(knowledge)
+        else:  # None hoặc True -> đường dẫn mặc định trong config
+            self.kb = KnowledgeStore(self.cfg.kb_path)
         self.graph = self._build_graph() if HAS_LANGGRAPH else None
 
     # ================================================================ nodes

@@ -4,7 +4,7 @@
   "project_id": "py-clean-arch",
   "scan_id": "scan-1-clean",
   "commit_hash": "",
-  "generated_at": "2026-11-26T15:44:27+00:00",
+  "generated_at": "2026-11-26T15:48:28+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -996,16 +996,16 @@
     ]
   },
   "performance": {
-    "total_ms": 50.629,
+    "total_ms": 60.771,
     "phase_ms": {
-      "normalize": 6.709,
-      "monitor": 0.608,
-      "analyze": 2.856,
-      "plan": 0.078,
-      "graph_matching": 35.806,
-      "rule_engine_and_drift": 2.402,
-      "execute": 38.602,
-      "knowledge": 1.776
+      "normalize": 9.704,
+      "monitor": 0.833,
+      "analyze": 4.492,
+      "plan": 0.071,
+      "graph_matching": 39.174,
+      "rule_engine_and_drift": 3.564,
+      "execute": 43.15,
+      "knowledge": 2.521
     },
     "design_nodes": 9,
     "design_edges": 13,

@@ -171,7 +171,7 @@ class RuleEngine:
         return self._resolve_explicit(cands, _plain(s), ext)
 
     def required_pairs(self, nodes: list[str]) -> list[tuple[str, str, ArchitectureRule]]:
-        out = []
+        out: list[tuple[str, str, ArchitectureRule]] = []
         for r in self.required:
             srcs = [n for n in nodes if self._match(r.source, n)]
             tgts = [n for n in nodes if self._match(r.target, n)]

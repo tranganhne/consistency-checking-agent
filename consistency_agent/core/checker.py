@@ -23,7 +23,7 @@ from ..schemas.outputs import (ComponentMapping, DependencyCheck, DriftMetrics, 
 from . import confidence as cf
 from . import drift as drift_mod
 from .graph_matching import MappingResult, assign_modules, owner_of
-from .rule_engine import RuleEngine
+from .rule_engine import RuleEngine, Verdict
 
 log = logging.getLogger(__name__)
 
@@ -164,13 +164,13 @@ class ConsistencyChecker:
             s = module_owner.get(d.source_module)
             if s is None or s in self.ignored_nodes:
                 continue
-            ev = EvidenceItem(file_path=d.evidence.file_path, line_start=d.evidence.line_start,
-                              line_end=d.evidence.line_end,
-                              statement=f"{d.dependency_type} {d.evidence.raw_import} -> {d.target} ({d.resolution})")
+            dep_ev = EvidenceItem(file_path=d.evidence.file_path, line_start=d.evidence.line_start,
+                                  line_end=d.evidence.line_end,
+                                  statement=f"{d.dependency_type} {d.evidence.raw_import} -> {d.target} ({d.resolution})")
             if d.resolution == "external":
                 info = ext[(s, d.target.split(".")[0])]  # gộp theo thư viện cấp cao (sqlalchemy.orm -> sqlalchemy)
                 info.count += 1
-                info.evidence.append(ev)
+                info.evidence.append(dep_ev)
                 ext_full[(s, d.target.split(".")[0])].add(d.target)
                 continue
             if d.resolution == "unresolved_internal":
@@ -185,7 +185,7 @@ class ConsistencyChecker:
             info = edges[(s, t)]
             info.count += 1
             info.phantom = info.phantom or d.resolution == "unresolved_internal"
-            info.evidence.append(ev)
+            info.evidence.append(dep_ev)
         phantom_nodes -= set(node_modules)
         actual_edges = set(edges)
         design_edges = {(a, b) for a, b in self.design.graph.edges if a in design_nodes and b in design_nodes}
@@ -219,18 +219,18 @@ class ConsistencyChecker:
 
         # ---- 3. thư viện ngoài (chỉ luật tường minh external:...)
         for (s, lib), info in sorted(ext.items()):
-            v = self.engine.evaluate_external(s, lib)
+            xv: Optional[Verdict] = self.engine.evaluate_external(s, lib)
             for full in sorted(ext_full[(s, lib)]):  # luật có thể nhắm module con (external:sqlalchemy.orm)
-                if v is not None:
+                if xv is not None:
                     break
-                v = self.engine.evaluate_external(s, full)
-            if v is None or v.violation_type is None or not in_focus(s):
+                xv = self.engine.evaluate_external(s, full)
+            if xv is None or xv.violation_type is None or not in_focus(s):
                 continue
-            parts = (self._map_conf(s), v.clarity, cf.EVIDENCE_IMPORT, self._completeness(s))
+            parts = (self._map_conf(s), xv.clarity, cf.EVIDENCE_IMPORT, self._completeness(s))
             findings.append(self._finding(
-                v.violation_type, v.severity or "high", parts, v.rule_id, v.description, s, f"external:{lib}",
-                v.expected, f"{self._label(s)} -> {lib}", info.evidence,
-                undetermined=v.verdict == "undetermined"))
+                xv.violation_type, xv.severity or "high", parts, xv.rule_id, xv.description, s, f"external:{lib}",
+                xv.expected, f"{self._label(s)} -> {lib}", info.evidence,
+                undetermined=xv.verdict == "undetermined"))
 
         # ---- 4. absence: cạnh thiết kế không có trong code
         for s, t in sorted(design_edges - actual_edges):
@@ -279,12 +279,13 @@ class ConsistencyChecker:
         for node in sorted(n for n in actual_nodes if n.startswith("code:") and n not in self.ignored_nodes):
             is_phantom = node in phantom_nodes
             related = [(a, b) for (a, b) in actual_edges if node in (a, b)]
-            ev: list[EvidenceItem] = []
+            comp_ev: list[EvidenceItem] = []
             for e in related:
-                ev.extend(edges[e].evidence[:2])
+                comp_ev.extend(edges[e].evidence[:2])
             if not is_phantom:
-                ev = [EvidenceItem(file_path=self.code.modules[m], statement=f"module {m}")
-                      for m in sorted(node_modules[node], key=lambda x: (self.code.modules[x].endswith("__init__.py"), x))[:3]] + ev
+                files_first = sorted(node_modules[node], key=lambda x: (self.code.modules[x].endswith("__init__.py"), x))
+                comp_ev = [EvidenceItem(file_path=self.code.modules[m], statement=f"module {m}")
+                           for m in files_first[:3]] + comp_ev
             touches_design = any(a in mapped or b in mapped for a, b in related)
             # package "ma": import tới module không tồn tại -> lỗi chắc chắn (ImportError khi chạy)
             sev = "high" if is_phantom else ("medium" if touches_design else "low")
@@ -298,7 +299,7 @@ class ConsistencyChecker:
                 continue
             findings.append(self._finding(
                 "unexpected_component", sev, parts, "DESIGN:component-set", desc, node, "",
-                "(không có trong thiết kế)", f"{name} tồn tại trong code", ev, detected_by="graph_matching"))
+                "(không có trong thiết kế)", f"{name} tồn tại trong code", comp_ev, detected_by="graph_matching"))
 
         # ---- 7. chu trình phụ thuộc (dấu hiệu erosion)
         g = nx.DiGraph()
@@ -315,12 +316,12 @@ class ConsistencyChecker:
             if len(cyc) == 2 and any(p in design_edges for p in pairs):
                 continue  # chu trình 2 node có một chiều đúng thiết kế -> đã báo là reverse_dependency
             path = " -> ".join(self._label(n) for n in [*cyc, cyc[0]])
-            ev = [edges[p].evidence[0] for p in pairs if edges[p].evidence]
+            cyc_ev = [edges[p].evidence[0] for p in pairs if edges[p].evidence]
             parts = (min(self._map_conf(n) for n in cyc), 0.9, cf.EVIDENCE_IMPORT, self._completeness(*cyc))
             findings.append(self._finding(
                 "cyclic_dependency", "high" if len(cyc) == 2 else "medium", parts, "STRUCT:acyclic",
                 f"Chu trình phụ thuộc giữa các component: {path}.", cyc[0], cyc[1], "(không có chu trình)", path,
-                ev, detected_by="graph_matching", action_ctx={"cycle": path}))
+                cyc_ev, detected_by="graph_matching", action_ctx={"cycle": path}))
 
         # ---- 8. quyết định của người dùng (Knowledge) + carry-over (incremental)
         for f in findings:

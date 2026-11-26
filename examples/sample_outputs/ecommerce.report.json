@@ -4,7 +4,7 @@
   "project_id": "ecommerce-demo",
   "scan_id": "scan-ecommerce-1",
   "commit_hash": "",
-  "generated_at": "2026-11-26T15:44:27+00:00",
+  "generated_at": "2026-11-26T15:48:28+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -569,16 +569,16 @@
     ]
   },
   "performance": {
-    "total_ms": 5.296,
+    "total_ms": 7.712,
     "phase_ms": {
-      "normalize": 0.611,
-      "monitor": 0.077,
-      "analyze": 0.932,
-      "plan": 0.028,
-      "graph_matching": 3.059,
-      "rule_engine_and_drift": 0.571,
-      "execute": 3.634,
-      "knowledge": 0.014
+      "normalize": 0.713,
+      "monitor": 0.12,
+      "analyze": 1.393,
+      "plan": 0.041,
+      "graph_matching": 4.469,
+      "rule_engine_and_drift": 0.947,
+      "execute": 5.423,
+      "knowledge": 0.022
     },
     "design_nodes": 6,
     "design_edges": 5,
