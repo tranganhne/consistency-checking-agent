@@ -1,0 +1,8 @@
+# Bắt buộc
+pydantic>=2.5
+networkx>=3.1
+# Kiểm thử
+pytest>=7.0
+# Tùy chọn (không cài vẫn chạy được):
+#   langgraph>=0.2       -> chạy workflow nội bộ bằng LangGraph StateGraph thay vì bộ chạy tuần tự
+#   python-dotenv>=1.0   -> tự đọc file .env

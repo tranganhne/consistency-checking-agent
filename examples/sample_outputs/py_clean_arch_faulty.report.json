@@ -1,0 +1,1253 @@
+{
+  "schema_version": "1.0.0",
+  "agent_name": "Consistency Checking Agent",
+  "project_id": "py-clean-arch",
+  "scan_id": "scan-2-faulty",
+  "commit_hash": "",
+  "generated_at": "2026-11-26T15:44:27+00:00",
+  "status": "SUCCESS",
+  "strategy": {
+    "scope": "full",
+    "focus_components": [],
+    "matching_rounds": 3,
+    "deep_matching": false,
+    "confidence_threshold": 0.7,
+    "mapping_accept_threshold": 0.75,
+    "reasons": [
+      "P3: đồ thị nhỏ (79 module, 9 component) -> quét toàn bộ."
+    ],
+    "source": "agent"
+  },
+  "adaptation_trace": [
+    {
+      "phase": "monitor",
+      "detail": {
+        "design_components": 9,
+        "design_edges": 13,
+        "code_modules": 79,
+        "code_dependencies": 284,
+        "internal_dependencies": 189,
+        "unresolved_imports": 3,
+        "sca_status": "SUCCESS",
+        "design_avg_confidence": 0.9111,
+        "design_signature": "ccc9da426c18acb7",
+        "has_baseline": true,
+        "baseline_scan_id": "scan-1-clean",
+        "top_level_packages": 8
+      }
+    },
+    {
+      "phase": "analyze",
+      "detail": {
+        "size_class": "small",
+        "design_changed": false,
+        "changed_packages": [
+          "controllers",
+          "models"
+        ],
+        "change_ratio": 0.25,
+        "ambiguity_ratio": 0.2857,
+        "previous_low_confidence_ratio": 0.0,
+        "data_quality": "good",
+        "ambiguous_components": 2,
+        "expected_components": 7
+      }
+    },
+    {
+      "phase": "plan",
+      "detail": {
+        "scope": "full",
+        "focus_components": [],
+        "matching_rounds": 3,
+        "deep_matching": false,
+        "confidence_threshold": 0.7,
+        "mapping_accept_threshold": 0.75,
+        "reasons": [
+          "P3: đồ thị nhỏ (79 module, 9 component) -> quét toàn bộ."
+        ],
+        "source": "agent"
+      }
+    },
+    {
+      "phase": "execute",
+      "detail": {
+        "mapping_status": {
+          "not_applicable": 2,
+          "confirmed": 7
+        },
+        "explicit_mappings": 0,
+        "reused_mappings": 0,
+        "rejected_pairs": 0,
+        "rule_engine": {
+          "explicit_rules": 4,
+          "require_rules": 1,
+          "layers": [
+            "presentation",
+            "composition",
+            "application",
+            "adapters",
+            "domain"
+          ],
+          "default_policy": "design_only",
+          "derived_from_design": true
+        },
+        "findings": 5,
+        "carried_over": 0
+      }
+    },
+    {
+      "phase": "knowledge",
+      "detail": {
+        "persisted": true,
+        "kb_path": "outputs/demo_knowledge.sqlite",
+        "auto_mappings_saved": 7,
+        "findings_saved": 5
+      }
+    }
+  ],
+  "mappings": [
+    {
+      "design_id": "client",
+      "design_name": "API Client",
+      "design_type": "actor",
+      "code_packages": [],
+      "module_count": 0,
+      "confidence": 0.0,
+      "status": "not_applicable",
+      "method": "n/a",
+      "name_score": 0.0,
+      "structure_score": null,
+      "alternatives": [],
+      "reason": "Loại 'actor' mô tả bối cảnh, không kỳ vọng có trong mã nguồn."
+    },
+    {
+      "design_id": "controllers",
+      "design_name": "Controllers",
+      "design_type": "ui",
+      "code_packages": [
+        "controllers"
+      ],
+      "module_count": 24,
+      "confidence": 0.955,
+      "status": "confirmed",
+      "method": "exact+structure",
+      "name_score": 1.0,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "controllers.graphql.trainer",
+          "score": 0.7789
+        },
+        {
+          "code_package": "controllers.rest.trainer",
+          "score": 0.7789
+        },
+        {
+          "code_package": "controllers.graphql",
+          "score": 0.7407
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "usecases",
+      "design_name": "Use Cases",
+      "design_type": "service",
+      "code_packages": [
+        "usecases"
+      ],
+      "module_count": 3,
+      "confidence": 0.955,
+      "status": "confirmed",
+      "method": "exact+structure",
+      "name_score": 1.0,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "repositories.document_db",
+          "score": 0.5391
+        },
+        {
+          "code_package": "repositories.key_value_db",
+          "score": 0.5391
+        },
+        {
+          "code_package": "repositories.abstraction",
+          "score": 0.5351
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "repositories",
+      "design_name": "Repositories",
+      "design_type": "service",
+      "code_packages": [
+        "repositories"
+      ],
+      "module_count": 32,
+      "confidence": 0.955,
+      "status": "confirmed",
+      "method": "exact+structure",
+      "name_score": 1.0,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "repositories.relational_db",
+          "score": 0.7472
+        },
+        {
+          "code_package": "repositories.document_db",
+          "score": 0.7346
+        },
+        {
+          "code_package": "repositories.key_value_db",
+          "score": 0.7346
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "entities",
+      "design_name": "Domain Entities",
+      "design_type": "service",
+      "code_packages": [
+        "models"
+      ],
+      "module_count": 4,
+      "confidence": 0.853,
+      "status": "confirmed",
+      "method": "synonym+structure",
+      "name_score": 0.6,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "common",
+          "score": 0.6192
+        },
+        {
+          "code_package": "di",
+          "score": 0.4605
+        },
+        {
+          "code_package": "repositories.document_db",
+          "score": 0.4347
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "dependency_injection",
+      "design_name": "Dependency Injection",
+      "design_type": "service",
+      "code_packages": [
+        "di"
+      ],
+      "module_count": 3,
+      "confidence": 0.8912,
+      "status": "confirmed",
+      "method": "acronym+structure",
+      "name_score": 0.75,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "main",
+          "score": 0.5219
+        },
+        {
+          "code_package": "common",
+          "score": 0.3428
+        },
+        {
+          "code_package": "models",
+          "score": 0.3094
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "settings",
+      "design_name": "Settings",
+      "design_type": "service",
+      "code_packages": [
+        "settings"
+      ],
+      "module_count": 8,
+      "confidence": 0.955,
+      "status": "confirmed",
+      "method": "exact+structure",
+      "name_score": 1.0,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "repositories.abstraction",
+          "score": 0.7962
+        },
+        {
+          "code_package": "repositories.relational_db",
+          "score": 0.7729
+        },
+        {
+          "code_package": "repositories",
+          "score": 0.742
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "shared",
+      "design_name": "Shared Utilities",
+      "design_type": "service",
+      "code_packages": [
+        "common"
+      ],
+      "module_count": 4,
+      "confidence": 0.853,
+      "status": "confirmed",
+      "method": "synonym+structure",
+      "name_score": 0.6,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "models",
+          "score": 0.5878
+        },
+        {
+          "code_package": "di",
+          "score": 0.4532
+        },
+        {
+          "code_package": "usecases",
+          "score": 0.4016
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "database",
+      "design_name": "Database",
+      "design_type": "database",
+      "code_packages": [],
+      "module_count": 0,
+      "confidence": 0.0,
+      "status": "not_applicable",
+      "method": "n/a",
+      "name_score": 0.0,
+      "structure_score": null,
+      "alternatives": [],
+      "reason": "Loại 'database' mô tả bối cảnh, không kỳ vọng có trong mã nguồn."
+    }
+  ],
+  "dependencies": [
+    {
+      "source": "controllers",
+      "target": "infrastructure",
+      "reflexion": "divergence",
+      "verdict": "forbidden",
+      "rule_id": "DEFAULT:design_only",
+      "occurrences": 2,
+      "evidence": [
+        {
+          "file_path": "src/controllers/graphql/pokemon/mapper.py",
+          "line_start": 13,
+          "line_end": 13,
+          "statement": "import src.infrastructure.user_repository -> infrastructure.user_repository (unresolved_internal)"
+        },
+        {
+          "file_path": "src/controllers/rest/extension.py",
+          "line_start": 25,
+          "line_end": 25,
+          "statement": "import src.infrastructure.database -> infrastructure.database (unresolved_internal)"
+        }
+      ]
+    },
+    {
+      "source": "controllers",
+      "target": "dependency_injection",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:controllers->dependency_injection",
+      "occurrences": 12,
+      "evidence": [
+        {
+          "file_path": "src/controllers/graphql/pokemon/mutation.py",
+          "line_start": 8,
+          "line_end": 8,
+          "statement": "import di.dependency_injection -> di.dependency_injection (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/pokemon/mutation.py",
+          "line_start": 9,
+          "line_end": 9,
+          "statement": "import di.unit_of_work -> di.unit_of_work (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/pokemon/query.py",
+          "line_start": 8,
+          "line_end": 8,
+          "statement": "import di.dependency_injection -> di.dependency_injection (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/pokemon/query.py",
+          "line_start": 9,
+          "line_end": 9,
+          "statement": "import di.unit_of_work -> di.unit_of_work (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/trainer/mutation.py",
+          "line_start": 9,
+          "line_end": 9,
+          "statement": "import di.dependency_injection -> di.dependency_injection (internal)"
+        }
+      ]
+    },
+    {
+      "source": "controllers",
+      "target": "entities",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:controllers->entities",
+      "occurrences": 5,
+      "evidence": [
+        {
+          "file_path": "src/controllers/graphql/pokemon/mapper.py",
+          "line_start": 4,
+          "line_end": 10,
+          "statement": "import models.pokemon -> models.pokemon (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/trainer/mapper.py",
+          "line_start": 4,
+          "line_end": 12,
+          "statement": "import models.trainer -> models.trainer (internal)"
+        },
+        {
+          "file_path": "src/controllers/rest/extension.py",
+          "line_start": 15,
+          "line_end": 22,
+          "statement": "import models.exception -> models.exception (internal)"
+        },
+        {
+          "file_path": "src/controllers/rest/pokemon/mapper.py",
+          "line_start": 4,
+          "line_end": 10,
+          "statement": "import models.pokemon -> models.pokemon (internal)"
+        },
+        {
+          "file_path": "src/controllers/rest/trainer/mapper.py",
+          "line_start": 4,
+          "line_end": 12,
+          "statement": "import models.trainer -> models.trainer (internal)"
+        }
+      ]
+    },
+    {
+      "source": "controllers",
+      "target": "shared",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:controllers->shared",
+      "occurrences": 18,
+      "evidence": [
+        {
+          "file_path": "src/controllers/graphql/pokemon/mapper.py",
+          "line_start": 2,
+          "line_end": 2,
+          "statement": "import common.docstring -> common.docstring (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/pokemon/mapper.py",
+          "line_start": 3,
+          "line_end": 3,
+          "statement": "import common.type -> common.type (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/pokemon/mutation.py",
+          "line_start": 7,
+          "line_end": 7,
+          "statement": "import common.type -> common.type (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/pokemon/query.py",
+          "line_start": 7,
+          "line_end": 7,
+          "statement": "import common.type -> common.type (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/pokemon/schema.py",
+          "line_start": 3,
+          "line_end": 3,
+          "statement": "import common.type -> common.type (internal)"
+        }
+      ]
+    },
+    {
+      "source": "controllers",
+      "target": "usecases",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:controllers->usecases",
+      "occurrences": 6,
+      "evidence": [
+        {
+          "file_path": "src/controllers/graphql/pokemon/mutation.py",
+          "line_start": 6,
+          "line_end": 6,
+          "statement": "import usecases.pokemon -> usecases.pokemon (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/pokemon/query.py",
+          "line_start": 6,
+          "line_end": 6,
+          "statement": "import usecases.pokemon -> usecases.pokemon (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/trainer/mutation.py",
+          "line_start": 7,
+          "line_end": 7,
+          "statement": "import usecases.trainer -> usecases.trainer (internal)"
+        },
+        {
+          "file_path": "src/controllers/graphql/trainer/query.py",
+          "line_start": 6,
+          "line_end": 6,
+          "statement": "import usecases.trainer -> usecases.trainer (internal)"
+        },
+        {
+          "file_path": "src/controllers/rest/pokemon/router.py",
+          "line_start": 6,
+          "line_end": 6,
+          "statement": "import usecases -> usecases (internal)"
+        }
+      ]
+    },
+    {
+      "source": "dependency_injection",
+      "target": "repositories",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:dependency_injection->repositories",
+      "occurrences": 7,
+      "evidence": [
+        {
+          "file_path": "src/di/dependency_injection.py",
+          "line_start": 31,
+          "line_end": 31,
+          "statement": "import repositories.document_db -> repositories.document_db (internal)"
+        },
+        {
+          "file_path": "src/di/dependency_injection.py",
+          "line_start": 32,
+          "line_end": 32,
+          "statement": "import repositories.key_value_db -> repositories.key_value_db (internal)"
+        },
+        {
+          "file_path": "src/di/dependency_injection.py",
+          "line_start": 33,
+          "line_end": 33,
+          "statement": "import repositories.relational_db -> repositories.relational_db (internal)"
+        },
+        {
+          "file_path": "src/di/unit_of_work.py",
+          "line_start": 9,
+          "line_end": 9,
+          "statement": "import repositories.abstraction -> repositories.abstraction (internal)"
+        },
+        {
+          "file_path": "src/di/unit_of_work.py",
+          "line_start": 10,
+          "line_end": 10,
+          "statement": "import repositories.document_db -> repositories.document_db (internal)"
+        }
+      ]
+    },
+    {
+      "source": "dependency_injection",
+      "target": "settings",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:dependency_injection->settings",
+      "occurrences": 7,
+      "evidence": [
+        {
+          "file_path": "src/di/dependency_injection.py",
+          "line_start": 34,
+          "line_end": 34,
+          "statement": "import settings.db -> settings.db (internal)"
+        },
+        {
+          "file_path": "src/di/dependency_injection.py",
+          "line_start": 80,
+          "line_end": 80,
+          "statement": "import settings.db -> settings.db (internal)"
+        },
+        {
+          "file_path": "src/di/dependency_injection.py",
+          "line_start": 108,
+          "line_end": 108,
+          "statement": "import settings.db.mongodb -> settings.db.mongodb (internal)"
+        },
+        {
+          "file_path": "src/di/dependency_injection.py",
+          "line_start": 124,
+          "line_end": 124,
+          "statement": "import settings.db.mongodb -> settings.db.mongodb (internal)"
+        },
+        {
+          "file_path": "src/di/dependency_injection.py",
+          "line_start": 135,
+          "line_end": 135,
+          "statement": "import settings.db.mongodb -> settings.db.mongodb (internal)"
+        }
+      ]
+    },
+    {
+      "source": "entities",
+      "target": "domain",
+      "reflexion": "divergence",
+      "verdict": "forbidden",
+      "rule_id": "DEFAULT:design_only",
+      "occurrences": 1,
+      "evidence": [
+        {
+          "file_path": "src/models/pokemon.py",
+          "line_start": 8,
+          "line_end": 8,
+          "statement": "import src.domain.order -> domain.order (unresolved_internal)"
+        }
+      ]
+    },
+    {
+      "source": "entities",
+      "target": "shared",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:entities->shared",
+      "occurrences": 2,
+      "evidence": [
+        {
+          "file_path": "src/models/pokemon.py",
+          "line_start": 3,
+          "line_end": 3,
+          "statement": "import common.type -> common.type (internal)"
+        },
+        {
+          "file_path": "src/models/trainer.py",
+          "line_start": 3,
+          "line_end": 3,
+          "statement": "import common.type -> common.type (internal)"
+        }
+      ]
+    },
+    {
+      "source": "repositories",
+      "target": "entities",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:repositories->entities",
+      "occurrences": 20,
+      "evidence": [
+        {
+          "file_path": "src/repositories/abstraction/pokemon.py",
+          "line_start": 6,
+          "line_end": 11,
+          "statement": "import models.pokemon -> models.pokemon (internal)"
+        },
+        {
+          "file_path": "src/repositories/abstraction/trainer.py",
+          "line_start": 6,
+          "line_end": 10,
+          "statement": "import models.trainer -> models.trainer (internal)"
+        },
+        {
+          "file_path": "src/repositories/document_db/pokemon/mapper.py",
+          "line_start": 4,
+          "line_end": 4,
+          "statement": "import models.pokemon -> models.pokemon (internal)"
+        },
+        {
+          "file_path": "src/repositories/document_db/pokemon/repository.py",
+          "line_start": 7,
+          "line_end": 7,
+          "statement": "import models.exception -> models.exception (internal)"
+        },
+        {
+          "file_path": "src/repositories/document_db/pokemon/repository.py",
+          "line_start": 8,
+          "line_end": 13,
+          "statement": "import models.pokemon -> models.pokemon (internal)"
+        }
+      ]
+    },
+    {
+      "source": "repositories",
+      "target": "shared",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:repositories->shared",
+      "occurrences": 20,
+      "evidence": [
+        {
+          "file_path": "src/repositories/abstraction/pokemon.py",
+          "line_start": 5,
+          "line_end": 5,
+          "statement": "import common.type -> common.type (internal)"
+        },
+        {
+          "file_path": "src/repositories/abstraction/trainer.py",
+          "line_start": 5,
+          "line_end": 5,
+          "statement": "import common.type -> common.type (internal)"
+        },
+        {
+          "file_path": "src/repositories/document_db/pokemon/mapper.py",
+          "line_start": 3,
+          "line_end": 3,
+          "statement": "import common.type -> common.type (internal)"
+        },
+        {
+          "file_path": "src/repositories/document_db/pokemon/repository.py",
+          "line_start": 6,
+          "line_end": 6,
+          "statement": "import common.type -> common.type (internal)"
+        },
+        {
+          "file_path": "src/repositories/document_db/trainer/mapper.py",
+          "line_start": 1,
+          "line_end": 1,
+          "statement": "import common.docstring -> common.docstring (internal)"
+        }
+      ]
+    },
+    {
+      "source": "usecases",
+      "target": "dependency_injection",
+      "reflexion": "divergence",
+      "verdict": "forbidden",
+      "rule_id": "LAYER:application->composition",
+      "occurrences": 2,
+      "evidence": [
+        {
+          "file_path": "src/usecases/pokemon.py",
+          "line_start": 2,
+          "line_end": 2,
+          "statement": "import di.unit_of_work -> di.unit_of_work (internal)"
+        },
+        {
+          "file_path": "src/usecases/trainer.py",
+          "line_start": 2,
+          "line_end": 2,
+          "statement": "import di.unit_of_work -> di.unit_of_work (internal)"
+        }
+      ]
+    },
+    {
+      "source": "usecases",
+      "target": "entities",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:usecases->entities",
+      "occurrences": 4,
+      "evidence": [
+        {
+          "file_path": "src/usecases/pokemon.py",
+          "line_start": 3,
+          "line_end": 3,
+          "statement": "import models.exception -> models.exception (internal)"
+        },
+        {
+          "file_path": "src/usecases/pokemon.py",
+          "line_start": 4,
+          "line_end": 4,
+          "statement": "import models.pokemon -> models.pokemon (internal)"
+        },
+        {
+          "file_path": "src/usecases/trainer.py",
+          "line_start": 3,
+          "line_end": 7,
+          "statement": "import models.exception -> models.exception (internal)"
+        },
+        {
+          "file_path": "src/usecases/trainer.py",
+          "line_start": 8,
+          "line_end": 15,
+          "statement": "import models.trainer -> models.trainer (internal)"
+        }
+      ]
+    },
+    {
+      "source": "usecases",
+      "target": "shared",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:usecases->shared",
+      "occurrences": 2,
+      "evidence": [
+        {
+          "file_path": "src/usecases/pokemon.py",
+          "line_start": 1,
+          "line_end": 1,
+          "statement": "import common.type -> common.type (internal)"
+        },
+        {
+          "file_path": "src/usecases/trainer.py",
+          "line_start": 1,
+          "line_end": 1,
+          "statement": "import common.type -> common.type (internal)"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "CCA-0001",
+      "fingerprint": "07fecb1f71c8fd73",
+      "violation_type": "unexpected_component",
+      "severity": "high",
+      "confidence_score": 0.81,
+      "confidence_breakdown": {
+        "mapping": 0.9,
+        "rule_clarity": 0.9,
+        "evidence": 1.0,
+        "data_completeness": 1.0,
+        "formula": "mapping * rule_clarity * evidence * data_completeness"
+      },
+      "status": "confirmed",
+      "detected_by": "graph_matching",
+      "rule_id": "DESIGN:component-set",
+      "description": "Package 'domain' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc.",
+      "source_component": "domain",
+      "target_component": "",
+      "expected_dependency": "(không có trong thiết kế)",
+      "actual_dependency": "domain tồn tại trong code",
+      "file_path": "src/models/pokemon.py",
+      "line_number": 8,
+      "evidence": [
+        {
+          "file_path": "src/models/pokemon.py",
+          "line_start": 8,
+          "line_end": 8,
+          "statement": "import src.domain.order -> domain.order (unresolved_internal)"
+        }
+      ],
+      "recommended_action": "Bổ sung 'domain' vào tài liệu kiến trúc (nếu là component hợp lệ) hoặc gộp vào component phù hợp; nếu là import tới package không tồn tại, sửa import.",
+      "carried_over": false
+    },
+    {
+      "finding_id": "CCA-0002",
+      "fingerprint": "b0f0290e7a0bef1d",
+      "violation_type": "unexpected_component",
+      "severity": "high",
+      "confidence_score": 0.81,
+      "confidence_breakdown": {
+        "mapping": 0.9,
+        "rule_clarity": 0.9,
+        "evidence": 1.0,
+        "data_completeness": 1.0,
+        "formula": "mapping * rule_clarity * evidence * data_completeness"
+      },
+      "status": "confirmed",
+      "detected_by": "graph_matching",
+      "rule_id": "DESIGN:component-set",
+      "description": "Package 'infrastructure' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc.",
+      "source_component": "infrastructure",
+      "target_component": "",
+      "expected_dependency": "(không có trong thiết kế)",
+      "actual_dependency": "infrastructure tồn tại trong code",
+      "file_path": "src/controllers/graphql/pokemon/mapper.py",
+      "line_number": 13,
+      "evidence": [
+        {
+          "file_path": "src/controllers/graphql/pokemon/mapper.py",
+          "line_start": 13,
+          "line_end": 13,
+          "statement": "import src.infrastructure.user_repository -> infrastructure.user_repository (unresolved_internal)"
+        },
+        {
+          "file_path": "src/controllers/rest/extension.py",
+          "line_start": 25,
+          "line_end": 25,
+          "statement": "import src.infrastructure.database -> infrastructure.database (unresolved_internal)"
+        }
+      ],
+      "recommended_action": "Bổ sung 'infrastructure' vào tài liệu kiến trúc (nếu là component hợp lệ) hoặc gộp vào component phù hợp; nếu là import tới package không tồn tại, sửa import.",
+      "carried_over": false
+    },
+    {
+      "finding_id": "CCA-0003",
+      "fingerprint": "3a0657e14c8829a7",
+      "violation_type": "layer_violation",
+      "severity": "high",
+      "confidence_score": 0.7831,
+      "confidence_breakdown": {
+        "mapping": 0.8912,
+        "rule_clarity": 0.95,
+        "evidence": 1.0,
+        "data_completeness": 0.925,
+        "formula": "mapping * rule_clarity * evidence * data_completeness"
+      },
+      "status": "confirmed",
+      "detected_by": "rule_engine",
+      "rule_id": "LAYER:application->composition",
+      "description": "Layer 'application' (trong) phụ thuộc ngược lên layer 'composition' (ngoài): usecases -> dependency_injection. (2 lần import)",
+      "source_component": "usecases",
+      "target_component": "dependency_injection",
+      "expected_dependency": "application chỉ được phụ thuộc các layer bên trong",
+      "actual_dependency": "usecases -> dependency_injection",
+      "file_path": "src/usecases/pokemon.py",
+      "line_number": 2,
+      "evidence": [
+        {
+          "file_path": "src/usecases/pokemon.py",
+          "line_start": 2,
+          "line_end": 2,
+          "statement": "import di.unit_of_work -> di.unit_of_work (internal)"
+        },
+        {
+          "file_path": "src/usecases/trainer.py",
+          "line_start": 2,
+          "line_end": 2,
+          "statement": "import di.unit_of_work -> di.unit_of_work (internal)"
+        }
+      ],
+      "recommended_action": "Đảo chiều phụ thuộc: định nghĩa interface ở layer trong (usecases) và để layer ngoài (dependency_injection) hiện thực nó (Dependency Inversion).",
+      "carried_over": false
+    },
+    {
+      "finding_id": "CCA-0004",
+      "fingerprint": "67ceac228c138350",
+      "violation_type": "unexpected_dependency",
+      "severity": "medium",
+      "confidence_score": 0.4724,
+      "confidence_breakdown": {
+        "mapping": 0.9,
+        "rule_clarity": 0.65,
+        "evidence": 0.85,
+        "data_completeness": 0.95,
+        "formula": "mapping * rule_clarity * evidence * data_completeness"
+      },
+      "status": "needs_review",
+      "detected_by": "rule_engine",
+      "rule_id": "DEFAULT:design_only",
+      "description": "Phụ thuộc controllers -> infrastructure không có trong kiến trúc thiết kế. (2 lần import)",
+      "source_component": "controllers",
+      "target_component": "infrastructure",
+      "expected_dependency": "(không có trong thiết kế)",
+      "actual_dependency": "controllers -> infrastructure",
+      "file_path": "src/controllers/graphql/pokemon/mapper.py",
+      "line_number": 13,
+      "evidence": [
+        {
+          "file_path": "src/controllers/graphql/pokemon/mapper.py",
+          "line_start": 13,
+          "line_end": 13,
+          "statement": "import src.infrastructure.user_repository -> infrastructure.user_repository (unresolved_internal)"
+        },
+        {
+          "file_path": "src/controllers/rest/extension.py",
+          "line_start": 25,
+          "line_end": 25,
+          "statement": "import src.infrastructure.database -> infrastructure.database (unresolved_internal)"
+        }
+      ],
+      "recommended_action": "Xác nhận phụ thuộc controllers -> infrastructure: nếu có chủ đích, cập nhật tài liệu kiến trúc / thêm luật allow; nếu không, gỡ bỏ.",
+      "carried_over": false
+    },
+    {
+      "finding_id": "CCA-0005",
+      "fingerprint": "f49a98594473eb0f",
+      "violation_type": "unexpected_dependency",
+      "severity": "medium",
+      "confidence_score": 0.4242,
+      "confidence_breakdown": {
+        "mapping": 0.853,
+        "rule_clarity": 0.65,
+        "evidence": 0.85,
+        "data_completeness": 0.9,
+        "formula": "mapping * rule_clarity * evidence * data_completeness"
+      },
+      "status": "needs_review",
+      "detected_by": "rule_engine",
+      "rule_id": "DEFAULT:design_only",
+      "description": "Phụ thuộc entities -> domain không có trong kiến trúc thiết kế. (1 lần import)",
+      "source_component": "entities",
+      "target_component": "domain",
+      "expected_dependency": "(không có trong thiết kế)",
+      "actual_dependency": "entities -> domain",
+      "file_path": "src/models/pokemon.py",
+      "line_number": 8,
+      "evidence": [
+        {
+          "file_path": "src/models/pokemon.py",
+          "line_start": 8,
+          "line_end": 8,
+          "statement": "import src.domain.order -> domain.order (unresolved_internal)"
+        }
+      ],
+      "recommended_action": "Xác nhận phụ thuộc entities -> domain: nếu có chủ đích, cập nhật tài liệu kiến trúc / thêm luật allow; nếu không, gỡ bỏ.",
+      "carried_over": false
+    }
+  ],
+  "drift": {
+    "design_components": 7,
+    "actual_components": 9,
+    "matched_components": 7,
+    "design_dependencies": 11,
+    "actual_dependencies": 14,
+    "convergences": 11,
+    "divergences": 3,
+    "absences": 0,
+    "component_coverage": 1.0,
+    "dependency_conformance": 0.7857,
+    "dependency_realization": 1.0,
+    "structural_similarity": 0.7826,
+    "drift_score": 0.2174,
+    "violation_index": 0.0979,
+    "drift_level": "moderate",
+    "previous_drift_score": 0.0526,
+    "drift_trend": "worsening",
+    "changed_relations": {
+      "added_dependencies": [
+        "controllers -> code:infrastructure",
+        "entities -> code:domain",
+        "usecases -> dependency_injection"
+      ],
+      "removed_dependencies": [],
+      "added_components": [
+        "code:domain",
+        "code:infrastructure"
+      ],
+      "missing_components": [],
+      "new_since_last_scan": [
+        "controllers -> code:infrastructure",
+        "entities -> code:domain"
+      ],
+      "gone_since_last_scan": []
+    }
+  },
+  "statistics": {
+    "total_findings": 5,
+    "open_violations": 5,
+    "by_type": {
+      "unexpected_component": 2,
+      "layer_violation": 1,
+      "unexpected_dependency": 2
+    },
+    "by_severity": {
+      "high": 3,
+      "medium": 2
+    },
+    "by_status": {
+      "confirmed": 3,
+      "needs_review": 2
+    },
+    "valid_dependencies": 11,
+    "invalid_dependencies": 3,
+    "undetermined_dependencies": 0
+  },
+  "visualization": {
+    "nodes": [
+      {
+        "id": "client",
+        "label": "API Client",
+        "kind": "design",
+        "status": "context",
+        "layer": null
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "kind": "design",
+        "status": "matched",
+        "layer": "presentation"
+      },
+      {
+        "id": "usecases",
+        "label": "Use Cases",
+        "kind": "design",
+        "status": "matched",
+        "layer": "application"
+      },
+      {
+        "id": "repositories",
+        "label": "Repositories",
+        "kind": "design",
+        "status": "matched",
+        "layer": "adapters"
+      },
+      {
+        "id": "entities",
+        "label": "Domain Entities",
+        "kind": "design",
+        "status": "matched",
+        "layer": "domain"
+      },
+      {
+        "id": "dependency_injection",
+        "label": "Dependency Injection",
+        "kind": "design",
+        "status": "matched",
+        "layer": "composition"
+      },
+      {
+        "id": "settings",
+        "label": "Settings",
+        "kind": "design",
+        "status": "matched",
+        "layer": "composition"
+      },
+      {
+        "id": "shared",
+        "label": "Shared Utilities",
+        "kind": "design",
+        "status": "matched",
+        "layer": null
+      },
+      {
+        "id": "database",
+        "label": "Database",
+        "kind": "design",
+        "status": "context",
+        "layer": null
+      },
+      {
+        "id": "code:domain",
+        "label": "domain",
+        "kind": "phantom",
+        "status": "unexpected",
+        "layer": null
+      },
+      {
+        "id": "code:infrastructure",
+        "label": "infrastructure",
+        "kind": "phantom",
+        "status": "unexpected",
+        "layer": null
+      }
+    ],
+    "edges": [
+      {
+        "source": "controllers",
+        "target": "code:infrastructure",
+        "reflexion": "divergence",
+        "verdict": "forbidden",
+        "weight": 2
+      },
+      {
+        "source": "controllers",
+        "target": "dependency_injection",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 12
+      },
+      {
+        "source": "controllers",
+        "target": "entities",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 5
+      },
+      {
+        "source": "controllers",
+        "target": "shared",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 18
+      },
+      {
+        "source": "controllers",
+        "target": "usecases",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 6
+      },
+      {
+        "source": "dependency_injection",
+        "target": "repositories",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 7
+      },
+      {
+        "source": "dependency_injection",
+        "target": "settings",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 7
+      },
+      {
+        "source": "entities",
+        "target": "code:domain",
+        "reflexion": "divergence",
+        "verdict": "forbidden",
+        "weight": 1
+      },
+      {
+        "source": "entities",
+        "target": "shared",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 2
+      },
+      {
+        "source": "repositories",
+        "target": "entities",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 20
+      },
+      {
+        "source": "repositories",
+        "target": "shared",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 20
+      },
+      {
+        "source": "usecases",
+        "target": "dependency_injection",
+        "reflexion": "divergence",
+        "verdict": "forbidden",
+        "weight": 2
+      },
+      {
+        "source": "usecases",
+        "target": "entities",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 4
+      },
+      {
+        "source": "usecases",
+        "target": "shared",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 2
+      }
+    ]
+  },
+  "performance": {
+    "total_ms": 44.12,
+    "phase_ms": {
+      "normalize": 5.424,
+      "monitor": 0.603,
+      "analyze": 2.634,
+      "plan": 0.038,
+      "graph_matching": 31.297,
+      "rule_engine_and_drift": 1.671,
+      "execute": 33.472,
+      "knowledge": 1.949
+    },
+    "design_nodes": 9,
+    "design_edges": 13,
+    "code_modules": 79,
+    "code_dependencies": 284,
+    "internal_dependencies": 189,
+    "unresolved_imports": 3,
+    "llm_calls": 0
+  },
+  "warnings": [
+    "Sinh bởi consistency_agent.tools.sca_fallback (ast), không phải SCA tree-sitter."
+  ],
+  "errors": []
+}
