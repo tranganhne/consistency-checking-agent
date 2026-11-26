@@ -270,3 +270,23 @@ def test_report_is_deterministic_across_hash_seeds():
                              check=True)
         results.add(res.stdout)
     assert len(results) == 1
+
+
+def test_unreachable_llm_trips_circuit_breaker():
+    """LLM không kết nối được -> chỉ thử 1 lần rồi dùng bộ cục bộ cho phần còn lại (không treo)."""
+    import socket
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()  # cổng đóng -> connection refused
+    reviewer = OpenAICompatLLM(f"http://127.0.0.1:{port}/v1", "x", timeout=2)
+    r = ConsistencyCheckingAgent(knowledge=False, reviewer=reviewer).check(DESIGN, code("4_junk"), RULES)
+    assert r.review.llm_calls == 1 and r.review.fallbacks == 1
+    assert r.review.local_fallback_reviews == len(r.findings)
+    assert all(f.llm_review.provider == "local-fewshot" for f in r.findings)
+
+
+def test_empty_inputs_are_inconclusive_not_match():
+    r = ConsistencyCheckingAgent(knowledge=False).check({"nodes": [], "edges": []}, {"payload": {"dependencies": []}})
+    assert r.scenario_report.verdict == "inconclusive"
+    assert any("không có component" in w for w in r.warnings)

@@ -22,7 +22,7 @@ from ..schemas.outputs import (ComponentMapping, DependencyCheck, DriftMetrics, 
                                GraphEdgeView, GraphNodeView, MappingCandidate, VisualizationData)
 from . import confidence as cf
 from . import drift as drift_mod
-from .graph_matching import MappingResult, assign_modules, owner_of
+from .graph_matching import MappingResult, assign_modules, code_group, owner_of
 from .rule_engine import RuleEngine, Verdict
 
 log = logging.getLogger(__name__)
@@ -174,11 +174,11 @@ class ConsistencyChecker:
                 ext_full[(s, d.target.split(".")[0])].add(d.target)
                 continue
             if d.resolution == "unresolved_internal":
-                t = f"code:{d.target.split('.')[0]}"
+                t = code_group(d.target, self.code)
                 if t not in actual_nodes or t in phantom_nodes:
                     phantom_nodes.add(t)
             else:
-                t = owner_of(d.target, module_owner, self.mappings)
+                t = owner_of(d.target, module_owner, self.mappings, self.code)
             if t == s or t in self.ignored_nodes:
                 continue
             actual_nodes.add(t)
@@ -282,6 +282,9 @@ class ConsistencyChecker:
         for node in sorted(n for n in actual_nodes if n.startswith("code:") and n not in self.ignored_nodes):
             is_phantom = node in phantom_nodes
             related = [(a, b) for (a, b) in actual_edges if node in (a, b)]
+            if (not is_phantom and not related and node_modules[node]
+                    and all(self.code.modules[m].endswith("__init__.py") for m in node_modules[node])):
+                continue  # chỉ là __init__.py rỗng của package (vd package gốc) -> không phải component
             comp_ev: list[EvidenceItem] = []
             for e in related:
                 comp_ev.extend(edges[e].evidence[:2])

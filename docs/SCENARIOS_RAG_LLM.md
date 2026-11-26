@@ -53,7 +53,7 @@ finding ──► truy vấn ──► RAG (BM25) ──────────
    │                     ├ rule:<id>     luật / layer của dự án
    │                     └ case:<fp>     phản hồi người dùng đã lưu (case memory)
    ├──────► Few-shot selector ──────────────────────► top-3 ví dụ có lời giải
-   │                     ├ 18 ví dụ viết tay (gồm 4 ví dụ "báo nhầm" để dạy khi nào KHÔNG kết luận)
+   │                     ├ 19 ví dụ viết tay (gồm 4 ví dụ "báo nhầm" để dạy khi nào KHÔNG kết luận)
    │                     └ fb-<fp>  ví dụ sinh từ phản hồi người dùng (accepted / false_positive)
    └──────► Reviewer
             ├ LLM (groq / ollama / openai / openai_compat): system prompt + few-shot dạng hội thoại user/assistant

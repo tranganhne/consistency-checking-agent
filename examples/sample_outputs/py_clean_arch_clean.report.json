@@ -4,7 +4,7 @@
   "project_id": "py-clean-arch",
   "scan_id": "scan-1-clean",
   "commit_hash": "",
-  "generated_at": "2026-11-26T17:11:54+00:00",
+  "generated_at": "2026-11-26T17:31:55+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -193,16 +193,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "usecases.pokemon",
+          "score": 0.7247
+        },
+        {
+          "code_package": "usecases.trainer",
+          "score": 0.7247
+        },
+        {
           "code_package": "repositories.document_db",
           "score": 0.5391
-        },
-        {
-          "code_package": "repositories.key_value_db",
-          "score": 0.5391
-        },
-        {
-          "code_package": "repositories.abstraction",
-          "score": 0.5351
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -251,16 +251,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
-          "code_package": "common",
-          "score": 0.6192
+          "code_package": "models.trainer",
+          "score": 0.7729
         },
         {
-          "code_package": "di",
-          "score": 0.4605
+          "code_package": "models.pokemon",
+          "score": 0.7547
         },
         {
-          "code_package": "repositories.document_db",
-          "score": 0.4347
+          "code_package": "common.type",
+          "score": 0.6347
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -273,23 +273,23 @@
         "di"
       ],
       "module_count": 3,
-      "confidence": 0.8912,
+      "confidence": 0.955,
       "status": "confirmed",
-      "method": "acronym+structure",
-      "name_score": 0.75,
+      "method": "acronym+child+structure",
+      "name_score": 1.0,
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "di.dependency_injection",
+          "score": 0.9474
+        },
+        {
+          "code_package": "di.unit_of_work",
+          "score": 0.7513
+        },
+        {
           "code_package": "main",
           "score": 0.5219
-        },
-        {
-          "code_package": "common",
-          "score": 0.3428
-        },
-        {
-          "code_package": "models",
-          "score": 0.3094
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -317,8 +317,8 @@
           "score": 0.7729
         },
         {
-          "code_package": "repositories",
-          "score": 0.742
+          "code_package": "settings.db.mongodb",
+          "score": 0.7479
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -338,16 +338,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
-          "code_package": "models",
-          "score": 0.5878
+          "code_package": "common.type",
+          "score": 0.7407
         },
         {
-          "code_package": "di",
-          "score": 0.4532
+          "code_package": "models.trainer",
+          "score": 0.6093
         },
         {
-          "code_package": "usecases",
-          "score": 0.4016
+          "code_package": "models.exception",
+          "score": 0.5998
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -795,9 +795,9 @@
       "fingerprint": "3a0657e14c8829a7",
       "violation_type": "layer_violation",
       "severity": "high",
-      "confidence_score": 0.7831,
+      "confidence_score": 0.8392,
       "confidence_breakdown": {
-        "mapping": 0.8912,
+        "mapping": 0.955,
         "rule_clarity": 0.95,
         "evidence": 1.0,
         "data_completeness": 0.925,
@@ -874,7 +874,7 @@
     "dependency_realization": 1.0,
     "structural_similarity": 0.9474,
     "drift_score": 0.0526,
-    "violation_index": 0.0309,
+    "violation_index": 0.0331,
     "drift_level": "low",
     "previous_drift_score": null,
     "drift_trend": null,
@@ -934,7 +934,7 @@
         "kind": "component",
         "source": "dependency_injection",
         "target": "di",
-        "detail": "acronym+structure",
+        "detail": "acronym+child+structure",
         "finding_ids": []
       },
       {
@@ -1056,10 +1056,11 @@
     "llm_calls": 0,
     "cache_hits": 0,
     "fallbacks": 0,
+    "local_fallback_reviews": 0,
     "status_changes": 0,
     "disagreements": 0,
     "rag_documents": 40,
-    "few_shot_pool": 18,
+    "few_shot_pool": 19,
     "errors": []
   },
   "statistics": {
@@ -1232,17 +1233,17 @@
     ]
   },
   "performance": {
-    "total_ms": 57.441,
+    "total_ms": 80.729,
     "phase_ms": {
-      "normalize": 7.403,
-      "monitor": 0.664,
-      "analyze": 3.016,
-      "plan": 0.098,
-      "graph_matching": 35.433,
-      "rule_engine_and_drift": 2.607,
-      "execute": 38.45,
-      "review": 4.845,
-      "knowledge": 2.965
+      "normalize": 7.114,
+      "monitor": 0.605,
+      "analyze": 2.877,
+      "plan": 0.084,
+      "graph_matching": 60.498,
+      "rule_engine_and_drift": 2.646,
+      "execute": 63.536,
+      "review": 4.445,
+      "knowledge": 2.068
     },
     "design_nodes": 9,
     "design_edges": 13,

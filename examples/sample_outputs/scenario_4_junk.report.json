@@ -4,7 +4,7 @@
   "project_id": "library-4_junk",
   "scan_id": "scan-4_junk",
   "commit_hash": "",
-  "generated_at": "2026-11-26T17:11:55+00:00",
+  "generated_at": "2026-11-26T17:31:55+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -159,7 +159,16 @@
       "method": "exact+structure",
       "name_score": 1.0,
       "structure_score": 1.0,
-      "alternatives": [],
+      "alternatives": [
+        {
+          "code_package": "api.routes",
+          "score": 0.7
+        },
+        {
+          "code_package": "notifications.mailer",
+          "score": 0.2565
+        }
+      ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
     },
     {
@@ -177,12 +186,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "services.loan_service",
+          "score": 0.8347
+        },
+        {
           "code_package": "legacy",
           "score": 0.326
         },
         {
-          "code_package": "repositories",
-          "score": 0.2905
+          "code_package": "legacy.old_report",
+          "score": 0.294
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -202,16 +215,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "repositories.book_repo",
+          "score": 0.8484
+        },
+        {
+          "code_package": "legacy.old_report",
+          "score": 0.5474
+        },
+        {
           "code_package": "notifications",
           "score": 0.4906
-        },
-        {
-          "code_package": "legacy",
-          "score": 0.4467
-        },
-        {
-          "code_package": "services",
-          "score": 0.441
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -239,8 +252,8 @@
           "score": 0.7446
         },
         {
-          "code_package": "models",
-          "score": 0.721
+          "code_package": "models.book",
+          "score": 0.7433
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -260,16 +273,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
-          "code_package": "utils",
-          "score": 0.436
+          "code_package": "models.book",
+          "score": 0.7385
         },
         {
-          "code_package": "repositories",
-          "score": 0.4015
+          "code_package": "notifications.mailer",
+          "score": 0.4864
         },
         {
-          "code_package": "notifications",
-          "score": 0.3955
+          "code_package": "repositories.book_repo",
+          "score": 0.4654
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -461,7 +474,7 @@
         "is_llm": false,
         "verdict": "confirm",
         "scenario": "junk",
-        "confidence": 0.7421,
+        "confidence": 0.7415,
         "rationale": "Gần nhất với ví dụ fs-junk-2 (confirm): Import tới module không tồn tại sẽ gây ImportError; đây là dấu vết refactor còn sót. Tài liệu liên quan: [scenarios#kich-ban-4-code-rac-thiet-ke-khong-co] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 4 - code rác, thiết kế không có; [remediation#xu-ly-code-rac] Mẫu khắc phục vi phạm - Xử lý code rác.",
         "suggested_fix": "Sửa đường dẫn import hoặc xóa import.",
         "retrieved_docs": [
@@ -536,7 +549,7 @@
         "is_llm": false,
         "verdict": "confirm",
         "scenario": "junk",
-        "confidence": 0.6737,
+        "confidence": 0.6743,
         "rationale": "Gần nhất với ví dụ fs-junk-1 (confirm): Không có phụ thuộc đi vào package này từ kiến trúc: ứng viên code chết. Tài liệu liên quan: [scenarios#kich-ban-4-code-rac-thiet-ke-khong-co] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 4 - code rác, thiết kế không có; [erosion_drift#dau-hieu-erosion] Architecture erosion và architecture drift - Dấu hiệu erosion.",
         "suggested_fix": "Kiểm tra entry point/script; nếu không dùng thì xóa package.",
         "retrieved_docs": [
@@ -1014,10 +1027,11 @@
     "llm_calls": 0,
     "cache_hits": 0,
     "fallbacks": 0,
+    "local_fallback_reviews": 0,
     "status_changes": 0,
     "disagreements": 0,
     "rag_documents": 33,
-    "few_shot_pool": 18,
+    "few_shot_pool": 19,
     "errors": []
   },
   "statistics": {
@@ -1172,17 +1186,17 @@
     ]
   },
   "performance": {
-    "total_ms": 11.473,
+    "total_ms": 14.835,
     "phase_ms": {
-      "normalize": 0.708,
-      "monitor": 0.09,
-      "analyze": 1.804,
-      "plan": 0.043,
-      "graph_matching": 3.355,
-      "rule_engine_and_drift": 0.682,
-      "execute": 4.043,
-      "review": 4.764,
-      "knowledge": 0.021
+      "normalize": 0.628,
+      "monitor": 0.08,
+      "analyze": 1.399,
+      "plan": 0.031,
+      "graph_matching": 7.359,
+      "rule_engine_and_drift": 0.654,
+      "execute": 8.018,
+      "review": 4.66,
+      "knowledge": 0.019
     },
     "design_nodes": 7,
     "design_edges": 7,

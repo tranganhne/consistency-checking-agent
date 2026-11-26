@@ -4,7 +4,7 @@
   "project_id": "ecommerce-demo",
   "scan_id": "scan-ecommerce-1",
   "commit_hash": "",
-  "generated_at": "2026-11-26T17:11:54+00:00",
+  "generated_at": "2026-11-26T17:31:55+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -154,7 +154,12 @@
       "method": "exact+structure",
       "name_score": 1.0,
       "structure_score": 1.0,
-      "alternatives": [],
+      "alternatives": [
+        {
+          "code_package": "webapp.views",
+          "score": 0.8484
+        }
+      ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
     },
     {
@@ -172,16 +177,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "gateway.client",
+          "score": 0.7266
+        },
+        {
+          "code_package": "webapp.views",
+          "score": 0.4864
+        },
+        {
           "code_package": "notify",
           "score": 0.469
-        },
-        {
-          "code_package": "analytics",
-          "score": 0.4532
-        },
-        {
-          "code_package": "orders",
-          "score": 0.4145
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -199,7 +204,20 @@
       "method": "core+structure",
       "name_score": 0.88,
       "structure_score": 0.8406,
-      "alternatives": [],
+      "alternatives": [
+        {
+          "code_package": "orders.service",
+          "score": 0.8599
+        },
+        {
+          "code_package": "notify.sender",
+          "score": 0.3148
+        },
+        {
+          "code_package": "analytics.report",
+          "score": 0.2099
+        }
+      ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
     },
     {
@@ -230,6 +248,14 @@
       "name_score": 0.3889,
       "structure_score": 1.0,
       "alternatives": [
+        {
+          "code_package": "notify.sender",
+          "score": 0.7193
+        },
+        {
+          "code_package": "orders.service",
+          "score": 0.6596
+        },
         {
           "code_package": "analytics",
           "score": 0.238
@@ -378,7 +404,7 @@
         "is_llm": false,
         "verdict": "confirm",
         "scenario": "wrong",
-        "confidence": 0.7752,
+        "confidence": 0.7748,
         "rationale": "Gần nhất với ví dụ fs-wrong-1 (confirm): Có câu lệnh import cụ thể vi phạm luật tường minh: presentation gọi tắt qua layer application. Tài liệu liên quan: [rule:R1] Luật R1 (forbid); [design:web_app] Thiết kế: Web App.",
         "suggested_fix": "Chuyển lời gọi BookRepository vào service và để API chỉ gọi service.",
         "retrieved_docs": [
@@ -453,7 +479,7 @@
         "is_llm": false,
         "verdict": "confirm",
         "scenario": "junk",
-        "confidence": 0.6577,
+        "confidence": 0.6584,
         "rationale": "Gần nhất với ví dụ fs-junk-1 (confirm): Không có phụ thuộc đi vào package này từ kiến trúc: ứng viên code chết. Tài liệu liên quan: [scenarios#kich-ban-4-code-rac-thiet-ke-khong-co] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 4 - code rác, thiết kế không có; [erosion_drift#dau-hieu-erosion] Architecture erosion và architecture drift - Dấu hiệu erosion.",
         "suggested_fix": "Kiểm tra entry point/script; nếu không dùng thì xóa package.",
         "retrieved_docs": [
@@ -516,7 +542,7 @@
         "is_llm": false,
         "verdict": "confirm",
         "scenario": "wrong",
-        "confidence": 0.8449,
+        "confidence": 0.8452,
         "rationale": "Gần nhất với ví dụ fs-wrong-3 (confirm): Phụ thuộc ngược chiều thiết kế tạo chu trình giữa hai service; thiết kế yêu cầu giao tiếp một chiều bằng event. Tài liệu liên quan: [design:notification_service] Thiết kế: Notification Service; [design:order_service] Thiết kế: Order Service.",
         "suggested_fix": "Gửi dữ liệu cần thiết trong event thay vì để Notification gọi ngược Order Service.",
         "retrieved_docs": [
@@ -682,10 +708,11 @@
     "llm_calls": 0,
     "cache_hits": 0,
     "fallbacks": 0,
+    "local_fallback_reviews": 0,
     "status_changes": 0,
     "disagreements": 0,
     "rag_documents": 28,
-    "few_shot_pool": 18,
+    "few_shot_pool": 19,
     "errors": []
   },
   "statistics": {
@@ -806,17 +833,17 @@
     ]
   },
   "performance": {
-    "total_ms": 11.106,
+    "total_ms": 13.654,
     "phase_ms": {
-      "normalize": 0.696,
-      "monitor": 0.086,
-      "analyze": 1.079,
-      "plan": 0.042,
-      "graph_matching": 4.111,
-      "rule_engine_and_drift": 0.716,
-      "execute": 4.833,
-      "review": 4.349,
-      "knowledge": 0.021
+      "normalize": 0.611,
+      "monitor": 0.109,
+      "analyze": 0.875,
+      "plan": 0.035,
+      "graph_matching": 7.508,
+      "rule_engine_and_drift": 0.69,
+      "execute": 8.203,
+      "review": 3.782,
+      "knowledge": 0.039
     },
     "design_nodes": 6,
     "design_edges": 5,

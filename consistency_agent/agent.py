@@ -116,6 +116,10 @@ class ConsistencyCheckingAgent:
             if comp_id not in design.components:
                 design.warnings.append(f"component_mapping tham chiếu component không tồn tại: '{comp_id}'.")
         warns = [*design.warnings, *code.warnings] + ([self.reviewer_warning] if self.reviewer_warning else [])
+        if not any(c.expected_in_code for c in design.components.values()):
+            warns.append("Kiến trúc thiết kế không có component nào để đối chiếu với mã nguồn.")
+        if not code.modules:
+            warns.append("Mã nguồn không có module Python nào (envelope rỗng hoặc mọi file bị bỏ qua).")
         return {"rules": rules, "directive": directive, "design": design, "code": code, "context": ctx,
                 "warnings": warns, "errors": [],
                 "timings": self._timed(s, "normalize", t0), "trace": []}

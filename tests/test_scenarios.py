@@ -159,3 +159,45 @@ def test_6c_structure_resolves_renamed_component(agent):
     assert m.code_packages == ["zeta"]
     assert m.status == "uncertain" and m.method == "structure_only"
     assert m.structure_score == 1.0
+
+
+def test_single_file_components_in_one_root_package(agent):
+    """Hồi quy (phát hiện khi chạy trên code thật của Coordinator): component là FILE ĐƠN trong một package gốc
+    (coordinator_agent/schema.py...) phải được ánh xạ; module chưa ánh xạ được báo đúng tên; __init__ gốc bị bỏ qua."""
+    design = design_graph([("orchestrator", "Coordinator Agent"), ("delta", "Delta Tracking"), ("schema", "Schema"),
+                           ("config", "Config")],
+                          [("orchestrator", "delta"), ("orchestrator", "config"), ("delta", "schema")])
+    code = code_envelope({
+        "coord.agent": ["coord.delta.analyzer", "coord.config", "coord.store"],
+        "coord.delta.analyzer": ["coord.schema"],
+        "coord.schema": ["pydantic"],
+        "coord.config": [],
+        "coord.store": ["sqlite3"],
+    })
+    report = agent.check(design, code)
+    got = {m.design_id: m.code_packages for m in report.mappings}
+    assert got == {"orchestrator": ["coord.agent"], "delta": ["coord.delta"], "schema": ["coord.schema"],
+                   "config": ["coord.config"]}
+    assert not by_type(report, "missing_component") and not by_type(report, "reverse_dependency")
+    junk = [f.source_component for f in by_type(report, "unexpected_component")]
+    assert junk == ["coord.store"]  # không phải "coord", không báo __init__.py gốc
+
+
+def test_missing_component_cannot_steal_file_of_other_component(agent):
+    """Hồi quy: component thiếu không được 'giành' file con trong package của component khác chỉ nhờ cấu trúc."""
+    design = design_graph([("svc", "Services"), ("repo", "Repositories"), ("notify", "Notifications")],
+                          [("svc", "repo"), ("svc", "notify")])
+    code = code_envelope({"services.loan": ["repositories.book_repo"], "repositories.book_repo": []})
+    report = agent.check(design, code)
+    assert mapping(report, "notify").status == "unmapped"
+    assert mapping(report, "repo").code_packages == ["repositories"]
+
+
+def test_parent_package_wins_over_same_named_child_file(agent):
+    design = design_graph([("dependency_injection", "Dependency Injection"), ("api", "API")],
+                          [("api", "dependency_injection")])
+    code = code_envelope({"api.views": ["di.dependency_injection", "di.unit_of_work"],
+                          "di.dependency_injection": [], "di.unit_of_work": []})
+    report = agent.check(design, code)
+    assert mapping(report, "dependency_injection").code_packages == ["di"]
+    assert not by_type(report, "unexpected_component")

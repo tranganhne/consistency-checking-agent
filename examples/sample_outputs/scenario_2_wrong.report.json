@@ -4,7 +4,7 @@
   "project_id": "library-2_wrong",
   "scan_id": "scan-2_wrong",
   "commit_hash": "",
-  "generated_at": "2026-11-26T17:11:55+00:00",
+  "generated_at": "2026-11-26T17:31:55+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -161,7 +161,15 @@
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "api.routes",
+          "score": 0.7
+        },
+        {
           "code_package": "models",
+          "score": 0.7
+        },
+        {
+          "code_package": "models.book",
           "score": 0.7
         }
       ],
@@ -182,12 +190,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "services.loan_service",
+          "score": 0.8347
+        },
+        {
           "code_package": "repositories",
           "score": 0.441
         },
         {
-          "code_package": "api",
-          "score": 0.2732
+          "code_package": "repositories.book_repo",
+          "score": 0.4
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -207,16 +219,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "repositories.book_repo",
+          "score": 0.8484
+        },
+        {
           "code_package": "notifications",
           "score": 0.4906
         },
         {
-          "code_package": "services",
-          "score": 0.441
-        },
-        {
-          "code_package": "models",
-          "score": 0.4015
+          "code_package": "models.book",
+          "score": 0.4572
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -240,8 +252,12 @@
           "score": 0.7487
         },
         {
-          "code_package": "models",
-          "score": 0.721
+          "code_package": "models.book",
+          "score": 0.7433
+        },
+        {
+          "code_package": "repositories.book_repo",
+          "score": 0.7346
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -261,12 +277,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
-          "code_package": "repositories",
-          "score": 0.4015
+          "code_package": "models.book",
+          "score": 0.7385
         },
         {
-          "code_package": "notifications",
-          "score": 0.3955
+          "code_package": "notifications.mailer",
+          "score": 0.4864
+        },
+        {
+          "code_package": "repositories.book_repo",
+          "score": 0.4654
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -442,7 +462,7 @@
         "is_llm": false,
         "verdict": "confirm",
         "scenario": "wrong",
-        "confidence": 0.9241,
+        "confidence": 0.9243,
         "rationale": "Gần nhất với ví dụ fs-wrong-1 (confirm): Có câu lệnh import cụ thể vi phạm luật tường minh: presentation gọi tắt qua layer application. Tài liệu liên quan: [rule:R1] Luật R1 (forbid); [design:repositories] Thiết kế: Repositories.",
         "suggested_fix": "Chuyển lời gọi BookRepository vào service và để API chỉ gọi service.",
         "retrieved_docs": [
@@ -458,7 +478,7 @@
         "few_shot_ids": [
           "fs-wrong-1",
           "fs-missing-4",
-          "fs-missing-2"
+          "fs-match-3"
         ],
         "cached": false,
         "status_changed": false
@@ -754,10 +774,11 @@
     "llm_calls": 0,
     "cache_hits": 0,
     "fallbacks": 0,
+    "local_fallback_reviews": 0,
     "status_changes": 0,
     "disagreements": 0,
     "rag_documents": 33,
-    "few_shot_pool": 18,
+    "few_shot_pool": 19,
     "errors": []
   },
   "statistics": {
@@ -884,17 +905,17 @@
     ]
   },
   "performance": {
-    "total_ms": 15.969,
+    "total_ms": 11.668,
     "phase_ms": {
-      "normalize": 0.911,
-      "monitor": 0.13,
-      "analyze": 1.435,
-      "plan": 0.058,
-      "graph_matching": 3.604,
-      "rule_engine_and_drift": 2.934,
-      "execute": 6.551,
-      "review": 6.853,
-      "knowledge": 0.031
+      "normalize": 0.58,
+      "monitor": 0.087,
+      "analyze": 1.017,
+      "plan": 0.035,
+      "graph_matching": 5.332,
+      "rule_engine_and_drift": 0.705,
+      "execute": 6.044,
+      "review": 3.884,
+      "knowledge": 0.021
     },
     "design_nodes": 7,
     "design_edges": 7,

@@ -86,7 +86,9 @@ def build_report(findings: list[Finding], mappings: list[ComponentMapping],
 
     counts = {k: len(buckets.get(k, [])) for k in ("match", "wrong", "missing", "junk", "uncertain")}
     bad = [s for s in ("wrong", "missing", "junk") if counts[s]]
-    if not bad and not counts["uncertain"]:
+    if sum(counts.values()) == 0:
+        verdict, primary = "inconclusive", "uncertain"  # không có gì để đối chiếu -> không được kết luận "khớp"
+    elif not bad and not counts["uncertain"]:
         verdict, primary = "match", "match"
     elif not bad:
         verdict, primary = "inconclusive", "uncertain"
@@ -99,7 +101,7 @@ def build_report(findings: list[Finding], mappings: list[ComponentMapping],
     rep = ScenarioReport(verdict=verdict, primary_scenario=primary, scenarios_present=present,  # type: ignore
                          counts=counts, match=buckets["match"], wrong=buckets["wrong"],
                          missing=buckets["missing"], junk=buckets["junk"], uncertain=buckets["uncertain"],
-                         match_ratio=round(counts["match"] / total, 4) if total else 1.0)
+                         match_ratio=round(counts["match"] / total, 4) if total else 0.0)
     rep.summary = template_summary(rep)
     return rep
 
@@ -113,6 +115,8 @@ def _fmt(items: list[ScenarioItem], n: int = 3) -> str:
 
 def template_summary(rep: ScenarioReport) -> str:
     c = rep.counts
+    if sum(c.values()) == 0:
+        return "Không có component hay phụ thuộc nào để đối chiếu (thiết kế hoặc mã nguồn rỗng) - chưa thể kết luận."
     if rep.verdict == "match":
         return (f"Kịch bản 1 - khớp hoàn toàn: {c['match']} phần tử (component + phụ thuộc) của thiết kế "
                 f"đều có trong code, không có phụ thuộc sai, thiếu hay code ngoài kiến trúc.")

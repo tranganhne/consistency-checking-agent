@@ -234,7 +234,8 @@ class ReviewMetadata(BaseModel):
     reviewed: int = 0
     llm_calls: int = 0
     cache_hits: int = 0
-    fallbacks: int = 0
+    fallbacks: int = 0                # số lần gọi LLM thất bại
+    local_fallback_reviews: int = 0   # số finding phải dùng bộ cục bộ dù đã cấu hình LLM (lỗi / hết ngân sách)
     status_changes: int = 0
     disagreements: int = 0      # số finding reviewer bác bỏ hoặc xếp kịch bản khác -> ưu tiên người xem lại
     rag_documents: int = 0

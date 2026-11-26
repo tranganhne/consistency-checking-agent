@@ -35,6 +35,9 @@ log = logging.getLogger(__name__)
 
 W_NAME, W_STRUCT = 0.85, 0.70
 MAX_CANDIDATE_DEPTH = 3
+# Package/module lồng trong (hoặc chứa) package đã ánh xạ cho component KHÁC chỉ được nhận khi điểm tên
+# đủ cao (vd "REST API" -> controllers.rest); chỉ trùng cấu trúc là chưa đủ.
+NESTED_MIN_NAME = 0.5
 
 
 @dataclass
@@ -76,13 +79,21 @@ class GraphMatcher:
         self.deep = deep
         self.rejected = rejected or set()  # cặp (design_id, package) người dùng đã bác bỏ
         self.candidates = self._candidate_packages()
+        self._roots = self._root_packages()
         self.pkg_pairs = self._package_pairs()
 
     # -------------------------------------------------------------- chuẩn bị
     def _candidate_packages(self) -> list[str]:
         cands = {p for p in self.code.packages if package_depth(p) <= MAX_CANDIDATE_DEPTH}
-        cands |= {m for m in self.code.modules if package_depth(m) == 1}  # module cấp cao (vd main)
+        # module đơn lẻ (1 file) cũng có thể là một component, vd coordinator_agent/schema.py
+        cands |= {m for m in self.code.modules if package_depth(m) <= MAX_CANDIDATE_DEPTH}
         return sorted(cands)
+
+    def _root_packages(self) -> set[str]:
+        """Package gốc chứa TOÀN BỘ module (vd 'coordinator_agent'): ánh xạ vào đó sẽ 'nuốt' mọi module
+        chưa ánh xạ và che mất code rác, nên bị giảm điểm tên."""
+        tops = {m.split(".")[0] for m in self.code.modules}
+        return tops if len(tops) == 1 and len(self.code.modules) > 1 else set()
 
     def _package_pairs(self) -> set[tuple[str, str]]:
         """Tập (P, Q): có ít nhất một import từ module dưới P tới module dưới Q."""
@@ -113,7 +124,18 @@ class GraphMatcher:
                 content = len(d_toks & mod_toks) / len(d_toks)
                 if 0.6 * content > score:
                     score, method = round(0.6 * content, 4), "content"
+        if score >= 0.5 and pkg in self.code.packages:
+            # Package cha đã có bằng chứng tên (vd "di" ~ acronym) và chứa file con trùng tên component
+            # (di/dependency_injection.py) -> file con củng cố cho package cha, tránh ánh xạ vào 1 file lẻ.
+            prefix = pkg + "."
+            for child in self.code.modules:
+                if child.startswith(prefix) and "." not in child[len(prefix):]:
+                    cs, _ = name_similarity([comp.name, comp.id], child)
+                    if cs > score:  # package cha nông hơn nên thắng file con khi điểm bằng nhau
+                        score, method = cs, f"{method}+child"
         penalty = 1 - 0.03 * (package_depth(pkg) - 1)
+        if pkg in self._roots:
+            penalty *= 0.7
         return round(score * penalty, 4), method
 
     def _struct_score(self, did: str, pkg: str, anchors: dict[str, tuple[list[str], float]]) -> Optional[float]:
@@ -189,6 +211,8 @@ class GraphMatcher:
                     if pkg in taken or (did, pkg) in self.rejected:
                         continue
                     ns, nm = self._name_score(did, pkg)
+                    if ns < NESTED_MIN_NAME and any(_related(pkg, t) for t in taken):
+                        continue  # nằm trong/chứa package của component khác -> cần bằng chứng tên
                     ss = self._struct_score(did, pkg, anchors)
                     if ns == 0 and not ss:
                         continue
@@ -204,6 +228,8 @@ class GraphMatcher:
             for conf, did, pkg, ns, ss, nm in scored:
                 if did in assigned or pkg in used:
                     continue
+                if ns < NESTED_MIN_NAME and any(_related(pkg, u) for u in used):
+                    continue  # không cho component khác "giành" file con chỉ nhờ cấu trúc
                 alts = sorted((c for c in per_design[did] if c[0] != pkg), key=lambda c: -c[1])
                 rival = next((c for c in alts if not _related(c[0], pkg)), None)
                 ambiguous = rival is not None and conf - rival[1] < self.margin
@@ -246,6 +272,19 @@ class GraphMatcher:
         return results
 
 
+def code_group(name: str, code: CodeModel) -> str:
+    """Nhóm module chưa ánh xạ thành một node 'code:<nhóm>'.
+
+    Thường là package cấp cao nhất; nhưng nếu cả dự án nằm trong MỘT package gốc (vd coordinator_agent/),
+    nhóm theo cấp thứ hai để báo đúng tên (coordinator_agent.intermediate_store) thay vì cả package gốc.
+    """
+    parts = name.split(".")
+    tops = {m.split(".")[0] for m in code.modules}
+    if len(tops) == 1 and len(parts) >= 2 and parts[0] in tops:
+        return "code:" + ".".join(parts[:2])
+    return f"code:{parts[0]}"
+
+
 def assign_modules(code: CodeModel, mappings: dict[str, MappingResult]) -> dict[str, str]:
     """module -> node id của đồ thị thực tế (design_id nếu ánh xạ được, ngược lại 'code:<top>')."""
     pkg_to_design: list[tuple[str, str]] = []
@@ -256,11 +295,12 @@ def assign_modules(code: CodeModel, mappings: dict[str, MappingResult]) -> dict[
     out: dict[str, str] = {}
     for m in code.modules:
         owner = next((did for p, did in pkg_to_design if _under(m, p)), None)
-        out[m] = owner or f"code:{m.split('.')[0]}"
+        out[m] = owner or code_group(m, code)
     return out
 
 
-def owner_of(target: str, module_owner: dict[str, str], mappings: dict[str, MappingResult]) -> str:
+def owner_of(target: str, module_owner: dict[str, str], mappings: dict[str, MappingResult],
+             code: Optional[CodeModel] = None) -> str:
     """Tìm node sở hữu một đích import (module, package hoặc package "ma")."""
     if target in module_owner:
         return module_owner[target]
@@ -279,4 +319,4 @@ def owner_of(target: str, module_owner: dict[str, str], mappings: dict[str, Mapp
         owners = {module_owner[c] for c in children}
         if len(owners) == 1:
             return owners.pop()
-    return f"code:{target.split('.')[0]}"
+    return code_group(target, code) if code is not None else f"code:{target.split('.')[0]}"

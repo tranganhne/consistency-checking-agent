@@ -129,7 +129,13 @@ class LocalFewShotReasoner:
             votes[ex.output["verdict"]] = votes.get(ex.output["verdict"], 0.0) + w
         verdict = max(votes, key=lambda v: (votes[v], v == "confirm"))
         share = votes[verdict] / sum(votes.values())
-        best = next(ex for ex, _ in req.examples if ex.output["verdict"] == verdict)
+        same_verdict = [ex for ex, _ in req.examples if ex.output["verdict"] == verdict]
+        vtype = req.finding_input.get("violation_type")
+        # giải thích bằng ví dụ CÙNG loại vi phạm nếu có, tránh mượn lời giải không liên quan
+        detail = req.finding_input.get("scenario_detail")
+        best = next((ex for ex in same_verdict if ex.input.get("violation_type") == vtype
+                     and ex.input.get("scenario_detail") == detail),
+                    next((ex for ex in same_verdict if ex.input.get("violation_type") == vtype), same_verdict[0]))
         scenario = req.deterministic_scenario if verdict == "confirm" else (
             best.output["scenario"] if verdict == "reject" else "uncertain")
         docs = [d for d, _ in req.documents[:2]]
@@ -185,7 +191,7 @@ class OpenAICompatLLM:
 
 def create_reviewer(provider: Optional[str] = None, model: Optional[str] = None, base_url: Optional[str] = None,
                     api_key: Optional[str] = None, timeout: Optional[float] = None) -> Optional[Reviewer]:
-    provider = (provider or os.getenv("CCA_LLM_PROVIDER", "local")).strip().lower()
+    provider = (provider or os.getenv("CCA_LLM_PROVIDER") or "local").strip().lower()
     if provider in ("none", "off", ""):
         return None
     if provider == "local":

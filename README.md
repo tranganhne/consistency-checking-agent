@@ -197,7 +197,7 @@ consistency-checking-agent/
 │   ├── core/             naming · graph_matching · rule_engine · checker · confidence · drift
 │   ├── adaptive/         mape_k.py · knowledge.py (SQLite: lịch sử, phản hồi, cache LLM)
 │   ├── scenarios.py      phân loại 4 kịch bản + scenario_report
-│   ├── rag/              retriever.py (BM25) · fewshot.py (18 ví dụ + ví dụ từ phản hồi) · corpus/*.md
+│   ├── rag/              retriever.py (BM25) · fewshot.py (19 ví dụ + ví dụ từ phản hồi) · corpus/*.md
 │   ├── llm/              providers.py (groq / ollama / openai / openai_compat qua urllib; local-fewshot)
 │   ├── review.py         RAG + few-shot + LLM review, cache, ngân sách, policy
 │   ├── integration/      coordinator.py · recommendation.py · langgraph_node.py
@@ -209,7 +209,7 @@ consistency-checking-agent/
 │   ├── scenarios/        4 kịch bản "Quản lý thư viện" (1_match, 2_wrong, 3_missing, 4_junk) + generate.py
 │   ├── ecommerce/        thiết kế theo dữ liệu mẫu AEA (system.puml + description.md) + code mẫu
 │   └── sample_outputs/   báo cáo JSON mẫu, CoordinatorInput, RecommendationRequest
-├── tests/                59 test (6 kịch bản bắt buộc, 4 kịch bản đối chiếu, RAG/few-shot/LLM với server giả lập,
+├── tests/                64 test (6 kịch bản bắt buộc, 4 kịch bản đối chiếu, RAG/few-shot/LLM với server giả lập,
 │                         adapter, rule, adaptive, tích hợp, CLI, tính tất định)
 ├── scripts/integration_check.py   chạy với code thật của Coordinator & Recommendation Agent
 ├── docs/                 ARCHITECTURE.md · METRICS.md · INTEGRATION.md · SCENARIOS_RAG_LLM.md

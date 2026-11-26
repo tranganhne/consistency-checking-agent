@@ -4,7 +4,7 @@
   "project_id": "library-1_match",
   "scan_id": "scan-1_match",
   "commit_hash": "",
-  "generated_at": "2026-11-26T17:11:55+00:00",
+  "generated_at": "2026-11-26T17:31:55+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -159,7 +159,16 @@
       "method": "exact+structure",
       "name_score": 1.0,
       "structure_score": 1.0,
-      "alternatives": [],
+      "alternatives": [
+        {
+          "code_package": "api.routes",
+          "score": 0.7
+        },
+        {
+          "code_package": "notifications.mailer",
+          "score": 0.2565
+        }
+      ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
     },
     {
@@ -177,8 +186,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "services.loan_service",
+          "score": 0.8347
+        },
+        {
           "code_package": "repositories",
           "score": 0.2905
+        },
+        {
+          "code_package": "repositories.book_repo",
+          "score": 0.2385
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -198,16 +215,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "repositories.book_repo",
+          "score": 0.8484
+        },
+        {
           "code_package": "notifications",
           "score": 0.4906
         },
         {
-          "code_package": "services",
-          "score": 0.441
-        },
-        {
-          "code_package": "models",
-          "score": 0.4015
+          "code_package": "models.book",
+          "score": 0.4572
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -231,8 +248,12 @@
           "score": 0.7487
         },
         {
-          "code_package": "models",
-          "score": 0.721
+          "code_package": "models.book",
+          "score": 0.7433
+        },
+        {
+          "code_package": "repositories.book_repo",
+          "score": 0.7346
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -252,12 +273,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
-          "code_package": "repositories",
-          "score": 0.4015
+          "code_package": "models.book",
+          "score": 0.7385
         },
         {
-          "code_package": "notifications",
-          "score": 0.3955
+          "code_package": "notifications.mailer",
+          "score": 0.4864
+        },
+        {
+          "code_package": "repositories.book_repo",
+          "score": 0.4654
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -487,10 +512,11 @@
     "llm_calls": 0,
     "cache_hits": 0,
     "fallbacks": 0,
+    "local_fallback_reviews": 0,
     "status_changes": 0,
     "disagreements": 0,
     "rag_documents": 33,
-    "few_shot_pool": 18,
+    "few_shot_pool": 19,
     "errors": []
   },
   "statistics": {
@@ -594,17 +620,17 @@
     ]
   },
   "performance": {
-    "total_ms": 17.388,
+    "total_ms": 13.59,
     "phase_ms": {
-      "normalize": 3.387,
-      "monitor": 0.263,
-      "analyze": 2.15,
-      "plan": 0.078,
-      "graph_matching": 3.679,
-      "rule_engine_and_drift": 1.866,
-      "execute": 5.557,
-      "review": 5.926,
-      "knowledge": 0.027
+      "normalize": 1.816,
+      "monitor": 0.137,
+      "analyze": 1.232,
+      "plan": 0.062,
+      "graph_matching": 5.304,
+      "rule_engine_and_drift": 1.184,
+      "execute": 6.494,
+      "review": 3.832,
+      "knowledge": 0.017
     },
     "design_nodes": 7,
     "design_edges": 7,

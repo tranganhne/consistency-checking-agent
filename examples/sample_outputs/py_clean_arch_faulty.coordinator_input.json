@@ -12,6 +12,19 @@
     "findings": [
       {
         "id": "CCA-0001",
+        "rule_id": "LAYER:application->composition",
+        "type": "forbidden_dependency",
+        "severity": "high",
+        "source_component": "usecases",
+        "target_component": "dependency_injection",
+        "file": "src/usecases/pokemon.py",
+        "line": 2,
+        "evidence": "[layer_violation|wrong|confirmed] Layer 'application' (trong) phụ thuộc ngược lên layer 'composition' (ngoài): usecases -> dependency_injection. (2 lần import) | import di.unit_of_work -> di.unit_of_work (internal); import di.unit_of_work -> di.unit_of_work (internal)",
+        "confidence": 0.8392,
+        "source": "rule_engine"
+      },
+      {
+        "id": "CCA-0002",
         "rule_id": "DESIGN:component-set",
         "type": "divergence",
         "severity": "high",
@@ -24,7 +37,7 @@
         "source": "graph_matching"
       },
       {
-        "id": "CCA-0002",
+        "id": "CCA-0003",
         "rule_id": "DESIGN:component-set",
         "type": "divergence",
         "severity": "high",
@@ -35,19 +48,6 @@
         "evidence": "[unexpected_component|junk|confirmed] Package 'infrastructure' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc. | import src.infrastructure.user_repository -> infrastructure.user_repository (unresolved_internal); import src.infrastructure.database -> infrastructure.database (unresolved_internal)",
         "confidence": 0.81,
         "source": "graph_matching"
-      },
-      {
-        "id": "CCA-0003",
-        "rule_id": "LAYER:application->composition",
-        "type": "forbidden_dependency",
-        "severity": "high",
-        "source_component": "usecases",
-        "target_component": "dependency_injection",
-        "file": "src/usecases/pokemon.py",
-        "line": 2,
-        "evidence": "[layer_violation|wrong|confirmed] Layer 'application' (trong) phụ thuộc ngược lên layer 'composition' (ngoài): usecases -> dependency_injection. (2 lần import) | import di.unit_of_work -> di.unit_of_work (internal); import di.unit_of_work -> di.unit_of_work (internal)",
-        "confidence": 0.7831,
-        "source": "rule_engine"
       },
       {
         "id": "CCA-0004",

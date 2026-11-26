@@ -4,7 +4,7 @@
   "project_id": "py-clean-arch",
   "scan_id": "scan-2-faulty",
   "commit_hash": "",
-  "generated_at": "2026-11-26T17:11:54+00:00",
+  "generated_at": "2026-11-26T17:31:55+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -196,16 +196,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "usecases.pokemon",
+          "score": 0.7247
+        },
+        {
+          "code_package": "usecases.trainer",
+          "score": 0.7247
+        },
+        {
           "code_package": "repositories.document_db",
           "score": 0.5391
-        },
-        {
-          "code_package": "repositories.key_value_db",
-          "score": 0.5391
-        },
-        {
-          "code_package": "repositories.abstraction",
-          "score": 0.5351
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -254,16 +254,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
-          "code_package": "common",
-          "score": 0.6192
+          "code_package": "models.trainer",
+          "score": 0.7729
         },
         {
-          "code_package": "di",
-          "score": 0.4605
+          "code_package": "models.pokemon",
+          "score": 0.7547
         },
         {
-          "code_package": "repositories.document_db",
-          "score": 0.4347
+          "code_package": "common.type",
+          "score": 0.6347
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -276,23 +276,23 @@
         "di"
       ],
       "module_count": 3,
-      "confidence": 0.8912,
+      "confidence": 0.955,
       "status": "confirmed",
-      "method": "acronym+structure",
-      "name_score": 0.75,
+      "method": "acronym+child+structure",
+      "name_score": 1.0,
       "structure_score": 1.0,
       "alternatives": [
         {
+          "code_package": "di.dependency_injection",
+          "score": 0.9474
+        },
+        {
+          "code_package": "di.unit_of_work",
+          "score": 0.7513
+        },
+        {
           "code_package": "main",
           "score": 0.5219
-        },
-        {
-          "code_package": "common",
-          "score": 0.3428
-        },
-        {
-          "code_package": "models",
-          "score": 0.3094
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -320,8 +320,8 @@
           "score": 0.7729
         },
         {
-          "code_package": "repositories",
-          "score": 0.742
+          "code_package": "settings.db.mongodb",
+          "score": 0.7479
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -341,16 +341,16 @@
       "structure_score": 1.0,
       "alternatives": [
         {
-          "code_package": "models",
-          "score": 0.5878
+          "code_package": "common.type",
+          "score": 0.7407
         },
         {
-          "code_package": "di",
-          "score": 0.4532
+          "code_package": "models.trainer",
+          "score": 0.6093
         },
         {
-          "code_package": "usecases",
-          "score": 0.4016
+          "code_package": "models.exception",
+          "score": 0.5998
         }
       ],
       "reason": "Đủ bằng chứng tên + cấu trúc."
@@ -833,144 +833,12 @@
   "findings": [
     {
       "finding_id": "CCA-0001",
-      "fingerprint": "07fecb1f71c8fd73",
-      "violation_type": "unexpected_component",
-      "severity": "high",
-      "confidence_score": 0.81,
-      "confidence_breakdown": {
-        "mapping": 0.9,
-        "rule_clarity": 0.9,
-        "evidence": 1.0,
-        "data_completeness": 1.0,
-        "formula": "mapping * rule_clarity * evidence * data_completeness"
-      },
-      "status": "confirmed",
-      "detected_by": "graph_matching",
-      "rule_id": "DESIGN:component-set",
-      "description": "Package 'domain' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc.",
-      "source_component": "domain",
-      "target_component": "",
-      "expected_dependency": "(không có trong thiết kế)",
-      "actual_dependency": "domain tồn tại trong code",
-      "file_path": "src/models/pokemon.py",
-      "line_number": 8,
-      "evidence": [
-        {
-          "file_path": "src/models/pokemon.py",
-          "line_start": 8,
-          "line_end": 8,
-          "statement": "import src.domain.order -> domain.order (unresolved_internal)"
-        }
-      ],
-      "recommended_action": "Bổ sung 'domain' vào tài liệu kiến trúc (nếu là component hợp lệ) hoặc gộp vào component phù hợp; nếu là import tới package không tồn tại, sửa import.",
-      "carried_over": false,
-      "scenario": "junk",
-      "scenario_detail": "phantom",
-      "llm_review": {
-        "provider": "local-fewshot",
-        "model": "knn-fewshot-v1",
-        "is_llm": false,
-        "verdict": "confirm",
-        "scenario": "junk",
-        "confidence": 0.7537,
-        "rationale": "Gần nhất với ví dụ fs-junk-2 (confirm): Import tới module không tồn tại sẽ gây ImportError; đây là dấu vết refactor còn sót. Tài liệu liên quan: [scenarios#kich-ban-4-code-rac-thiet-ke-khong-co] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 4 - code rác, thiết kế không có; [scenarios#kich-ban-2-code-sai-so-voi-thiet-ke] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 2 - code sai so với thiết kế.",
-        "suggested_fix": "Sửa đường dẫn import hoặc xóa import.",
-        "retrieved_docs": [
-          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
-          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke",
-          "design:entities",
-          "scenarios#kich-ban-1-khop-hoan-toan"
-        ],
-        "cited_docs": [
-          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
-          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke"
-        ],
-        "few_shot_ids": [
-          "fs-junk-2",
-          "fs-junk-1",
-          "fs-junk-3"
-        ],
-        "cached": false,
-        "status_changed": false
-      }
-    },
-    {
-      "finding_id": "CCA-0002",
-      "fingerprint": "b0f0290e7a0bef1d",
-      "violation_type": "unexpected_component",
-      "severity": "high",
-      "confidence_score": 0.81,
-      "confidence_breakdown": {
-        "mapping": 0.9,
-        "rule_clarity": 0.9,
-        "evidence": 1.0,
-        "data_completeness": 1.0,
-        "formula": "mapping * rule_clarity * evidence * data_completeness"
-      },
-      "status": "confirmed",
-      "detected_by": "graph_matching",
-      "rule_id": "DESIGN:component-set",
-      "description": "Package 'infrastructure' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc.",
-      "source_component": "infrastructure",
-      "target_component": "",
-      "expected_dependency": "(không có trong thiết kế)",
-      "actual_dependency": "infrastructure tồn tại trong code",
-      "file_path": "src/controllers/graphql/pokemon/mapper.py",
-      "line_number": 13,
-      "evidence": [
-        {
-          "file_path": "src/controllers/graphql/pokemon/mapper.py",
-          "line_start": 13,
-          "line_end": 13,
-          "statement": "import src.infrastructure.user_repository -> infrastructure.user_repository (unresolved_internal)"
-        },
-        {
-          "file_path": "src/controllers/rest/extension.py",
-          "line_start": 25,
-          "line_end": 25,
-          "statement": "import src.infrastructure.database -> infrastructure.database (unresolved_internal)"
-        }
-      ],
-      "recommended_action": "Bổ sung 'infrastructure' vào tài liệu kiến trúc (nếu là component hợp lệ) hoặc gộp vào component phù hợp; nếu là import tới package không tồn tại, sửa import.",
-      "carried_over": false,
-      "scenario": "junk",
-      "scenario_detail": "phantom",
-      "llm_review": {
-        "provider": "local-fewshot",
-        "model": "knn-fewshot-v1",
-        "is_llm": false,
-        "verdict": "confirm",
-        "scenario": "junk",
-        "confidence": 0.7679,
-        "rationale": "Gần nhất với ví dụ fs-junk-2 (confirm): Import tới module không tồn tại sẽ gây ImportError; đây là dấu vết refactor còn sót. Tài liệu liên quan: [scenarios#kich-ban-4-code-rac-thiet-ke-khong-co] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 4 - code rác, thiết kế không có; [layered_architecture#phan-lop-chat-va-long] Kiến trúc phân lớp - Phân lớp chặt và lỏng.",
-        "suggested_fix": "Sửa đường dẫn import hoặc xóa import.",
-        "retrieved_docs": [
-          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
-          "layered_architecture#phan-lop-chat-va-long",
-          "remediation#xu-ly-code-rac",
-          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke"
-        ],
-        "cited_docs": [
-          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
-          "layered_architecture#phan-lop-chat-va-long"
-        ],
-        "few_shot_ids": [
-          "fs-junk-2",
-          "fs-junk-1",
-          "fs-junk-3"
-        ],
-        "cached": false,
-        "status_changed": false
-      }
-    },
-    {
-      "finding_id": "CCA-0003",
       "fingerprint": "3a0657e14c8829a7",
       "violation_type": "layer_violation",
       "severity": "high",
-      "confidence_score": 0.7831,
+      "confidence_score": 0.8392,
       "confidence_breakdown": {
-        "mapping": 0.8912,
+        "mapping": 0.955,
         "rule_clarity": 0.95,
         "evidence": 1.0,
         "data_completeness": 0.925,
@@ -1027,6 +895,138 @@
           "fs-wrong-4",
           "fs-wrong-2",
           "fs-junk-7"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
+    },
+    {
+      "finding_id": "CCA-0002",
+      "fingerprint": "07fecb1f71c8fd73",
+      "violation_type": "unexpected_component",
+      "severity": "high",
+      "confidence_score": 0.81,
+      "confidence_breakdown": {
+        "mapping": 0.9,
+        "rule_clarity": 0.9,
+        "evidence": 1.0,
+        "data_completeness": 1.0,
+        "formula": "mapping * rule_clarity * evidence * data_completeness"
+      },
+      "status": "confirmed",
+      "detected_by": "graph_matching",
+      "rule_id": "DESIGN:component-set",
+      "description": "Package 'domain' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc.",
+      "source_component": "domain",
+      "target_component": "",
+      "expected_dependency": "(không có trong thiết kế)",
+      "actual_dependency": "domain tồn tại trong code",
+      "file_path": "src/models/pokemon.py",
+      "line_number": 8,
+      "evidence": [
+        {
+          "file_path": "src/models/pokemon.py",
+          "line_start": 8,
+          "line_end": 8,
+          "statement": "import src.domain.order -> domain.order (unresolved_internal)"
+        }
+      ],
+      "recommended_action": "Bổ sung 'domain' vào tài liệu kiến trúc (nếu là component hợp lệ) hoặc gộp vào component phù hợp; nếu là import tới package không tồn tại, sửa import.",
+      "carried_over": false,
+      "scenario": "junk",
+      "scenario_detail": "phantom",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "junk",
+        "confidence": 0.753,
+        "rationale": "Gần nhất với ví dụ fs-junk-2 (confirm): Import tới module không tồn tại sẽ gây ImportError; đây là dấu vết refactor còn sót. Tài liệu liên quan: [scenarios#kich-ban-4-code-rac-thiet-ke-khong-co] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 4 - code rác, thiết kế không có; [scenarios#kich-ban-2-code-sai-so-voi-thiet-ke] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 2 - code sai so với thiết kế.",
+        "suggested_fix": "Sửa đường dẫn import hoặc xóa import.",
+        "retrieved_docs": [
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke",
+          "design:entities",
+          "scenarios#kich-ban-1-khop-hoan-toan"
+        ],
+        "cited_docs": [
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke"
+        ],
+        "few_shot_ids": [
+          "fs-junk-2",
+          "fs-junk-1",
+          "fs-junk-3"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
+    },
+    {
+      "finding_id": "CCA-0003",
+      "fingerprint": "b0f0290e7a0bef1d",
+      "violation_type": "unexpected_component",
+      "severity": "high",
+      "confidence_score": 0.81,
+      "confidence_breakdown": {
+        "mapping": 0.9,
+        "rule_clarity": 0.9,
+        "evidence": 1.0,
+        "data_completeness": 1.0,
+        "formula": "mapping * rule_clarity * evidence * data_completeness"
+      },
+      "status": "confirmed",
+      "detected_by": "graph_matching",
+      "rule_id": "DESIGN:component-set",
+      "description": "Package 'infrastructure' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc.",
+      "source_component": "infrastructure",
+      "target_component": "",
+      "expected_dependency": "(không có trong thiết kế)",
+      "actual_dependency": "infrastructure tồn tại trong code",
+      "file_path": "src/controllers/graphql/pokemon/mapper.py",
+      "line_number": 13,
+      "evidence": [
+        {
+          "file_path": "src/controllers/graphql/pokemon/mapper.py",
+          "line_start": 13,
+          "line_end": 13,
+          "statement": "import src.infrastructure.user_repository -> infrastructure.user_repository (unresolved_internal)"
+        },
+        {
+          "file_path": "src/controllers/rest/extension.py",
+          "line_start": 25,
+          "line_end": 25,
+          "statement": "import src.infrastructure.database -> infrastructure.database (unresolved_internal)"
+        }
+      ],
+      "recommended_action": "Bổ sung 'infrastructure' vào tài liệu kiến trúc (nếu là component hợp lệ) hoặc gộp vào component phù hợp; nếu là import tới package không tồn tại, sửa import.",
+      "carried_over": false,
+      "scenario": "junk",
+      "scenario_detail": "phantom",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "junk",
+        "confidence": 0.7676,
+        "rationale": "Gần nhất với ví dụ fs-junk-2 (confirm): Import tới module không tồn tại sẽ gây ImportError; đây là dấu vết refactor còn sót. Tài liệu liên quan: [scenarios#kich-ban-4-code-rac-thiet-ke-khong-co] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 4 - code rác, thiết kế không có; [layered_architecture#phan-lop-chat-va-long] Kiến trúc phân lớp - Phân lớp chặt và lỏng.",
+        "suggested_fix": "Sửa đường dẫn import hoặc xóa import.",
+        "retrieved_docs": [
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "layered_architecture#phan-lop-chat-va-long",
+          "remediation#xu-ly-code-rac",
+          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke"
+        ],
+        "cited_docs": [
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "layered_architecture#phan-lop-chat-va-long"
+        ],
+        "few_shot_ids": [
+          "fs-junk-2",
+          "fs-junk-1",
+          "fs-junk-3"
         ],
         "cached": false,
         "status_changed": false
@@ -1179,7 +1179,7 @@
     "dependency_realization": 1.0,
     "structural_similarity": 0.7826,
     "drift_score": 0.2174,
-    "violation_index": 0.0979,
+    "violation_index": 0.0997,
     "drift_level": "moderate",
     "previous_drift_score": 0.0526,
     "drift_trend": "worsening",
@@ -1250,7 +1250,7 @@
         "kind": "component",
         "source": "dependency_injection",
         "target": "di",
-        "detail": "acronym+structure",
+        "detail": "acronym+child+structure",
         "finding_ids": []
       },
       {
@@ -1352,7 +1352,7 @@
         "target": "dependency_injection",
         "detail": "layer_violation",
         "finding_ids": [
-          "CCA-0003"
+          "CCA-0001"
         ]
       }
     ],
@@ -1364,7 +1364,7 @@
         "target": "",
         "detail": "phantom",
         "finding_ids": [
-          "CCA-0001"
+          "CCA-0002"
         ]
       },
       {
@@ -1373,7 +1373,7 @@
         "target": "",
         "detail": "phantom",
         "finding_ids": [
-          "CCA-0002"
+          "CCA-0003"
         ]
       },
       {
@@ -1409,18 +1409,19 @@
     "llm_calls": 0,
     "cache_hits": 0,
     "fallbacks": 0,
+    "local_fallback_reviews": 0,
     "status_changes": 0,
     "disagreements": 0,
     "rag_documents": 40,
-    "few_shot_pool": 18,
+    "few_shot_pool": 19,
     "errors": []
   },
   "statistics": {
     "total_findings": 5,
     "open_violations": 5,
     "by_type": {
-      "unexpected_component": 2,
       "layer_violation": 1,
+      "unexpected_component": 2,
       "unexpected_dependency": 2
     },
     "by_severity": {
@@ -1617,17 +1618,17 @@
     ]
   },
   "performance": {
-    "total_ms": 55.357,
+    "total_ms": 79.596,
     "phase_ms": {
-      "normalize": 5.419,
-      "monitor": 0.614,
-      "analyze": 3.012,
-      "plan": 0.053,
-      "graph_matching": 34.797,
-      "rule_engine_and_drift": 1.807,
-      "execute": 37.107,
-      "review": 5.197,
-      "knowledge": 3.955
+      "normalize": 5.161,
+      "monitor": 0.571,
+      "analyze": 2.72,
+      "plan": 0.047,
+      "graph_matching": 61.771,
+      "rule_engine_and_drift": 1.728,
+      "execute": 63.931,
+      "review": 5.07,
+      "knowledge": 2.096
     },
     "design_nodes": 9,
     "design_edges": 13,

@@ -33,7 +33,10 @@ def _load(path: Optional[str]) -> Optional[dict]:
     p = Path(path)
     if not p.exists():
         raise SystemExit(f"Không tìm thấy file: {p}")
-    return json.loads(p.read_text(encoding="utf-8"))
+    try:
+        return json.loads(p.read_text(encoding="utf-8-sig"))  # -sig: chấp nhận file có BOM (Notepad Windows)
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"File JSON không hợp lệ: {p} (dòng {exc.lineno}, cột {exc.colno}: {exc.msg})")
 
 
 def _write(path: Path, data: dict) -> None:

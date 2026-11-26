@@ -1,6 +1,6 @@
 """FEW-SHOT: ngân hàng ví dụ có lời giải + bộ chọn ví dụ ĐỘNG cho từng finding.
 
-* 18 ví dụ viết tay phủ 4 kịch bản, gồm cả các trường hợp BÁO NHẦM (verdict "reject") để reviewer
+* 19 ví dụ viết tay phủ 4 kịch bản, gồm cả các trường hợp BÁO NHẦM (verdict "reject") để reviewer
   học được khi nào không nên kết luận vi phạm (vd: lời gọi gRPC không hiện ra dưới dạng import,
   package scripts/tests không thuộc kiến trúc).
 * Ví dụ sinh từ PHẢN HỒI NGƯỜI DÙNG (Knowledge): finding bị đánh dấu false_positive -> ví dụ "reject",
@@ -55,6 +55,12 @@ CURATED: list[FewShotExample] = [
         "from models.book import Book (dùng làm kiểu dữ liệu trả về)", "match", "reject", 0.65,
         "API ở layer ngoài dùng entity ở layer trong là đúng quy tắc phụ thuộc hướng vào trong; thiết kế chỉ chưa vẽ cạnh này.",
         "Thêm cạnh api -> models vào tài liệu kiến trúc hoặc luật allow."),
+    _ex("fs-uncertain-1", "unexpected_dependency", "rule_unspecified", "aggregation", "config", "undetermined",
+        "Phụ thuộc aggregation -> config không có trong thiết kế và không có luật nào quy định.",
+        "from ..config import CoordinatorConfig (internal)", "uncertain", "uncertain", 0.6,
+        "Phụ thuộc có thật trong code nhưng thiết kế không vẽ và chưa có luật: không đủ căn cứ để gọi là vi phạm; "
+        "đọc cấu hình là nhu cầu phổ biến nên nhiều khả năng tài liệu chỉ thiếu cạnh này.",
+        "Người phụ trách kiến trúc quyết định: thêm cạnh vào thiết kế / luật allow, hoặc luật forbid nếu không mong muốn."),
     _ex("fs-wrong-1", "forbidden_dependency", "forbidden_dependency", "api", "repositories", "confirmed",
         "Luật R1 cấm API truy cập Repository trực tiếp.", "from repositories.book_repo import BookRepository",
         "wrong", "confirm", 0.95,

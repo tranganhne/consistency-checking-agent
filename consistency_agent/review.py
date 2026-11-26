@@ -50,6 +50,7 @@ class ReviewEngine:
         self.budget = budget
         self.k_docs, self.k_shots = k_docs, k_shots
         self._mem_cache: dict[str, str] = {}
+        self._llm_down = False  # True khi không kết nối được LLM -> dùng bộ cục bộ cho phần còn lại
 
     # ------------------------------------------------------------ cache
     def _cache_get(self, key: str) -> Optional[str]:
@@ -90,17 +91,21 @@ class ReviewEngine:
                 if hit is not None:
                     out, cached = json.loads(hit), True
                     meta.cache_hits += 1
-                elif meta.llm_calls < self.budget:
+                elif meta.llm_calls < self.budget and not self._llm_down:
                     try:
                         meta.llm_calls += 1
                         out = self.reviewer.review(req)
                         self._cache_put(key, json.dumps(out, ensure_ascii=False))
                     except (RuntimeError, ValueError, KeyError, json.JSONDecodeError) as exc:
                         meta.fallbacks += 1
+                        if "Không kết nối" in str(exc):
+                            self._llm_down = True  # ngắt mạch: không thử lại cho các finding còn lại
                         if len(meta.errors) < 5:
                             meta.errors.append(f"{f.finding_id}: {exc}")
                         log.warning("LLM lỗi cho %s, dùng local: %s", f.finding_id, exc)
             if out is None:  # không dùng LLM, hết ngân sách hoặc LLM lỗi
+                if self.reviewer.is_llm:
+                    meta.local_fallback_reviews += 1
                 out = self.local.review(req)
                 provider, model, is_llm = self.local.name, self.local.model, False
             review = LLMReview(provider=provider, model=model, is_llm=is_llm, verdict=out["verdict"],
@@ -122,7 +127,7 @@ class ReviewEngine:
 
     def summarize(self, rep: ScenarioReport, findings: list[Finding], meta: ReviewMetadata) -> None:
         """Dùng LLM viết tóm tắt (nếu còn ngân sách); ngược lại giữ tóm tắt theo mẫu."""
-        if not self.reviewer.is_llm or meta.llm_calls >= self.budget:
+        if not self.reviewer.is_llm or meta.llm_calls >= self.budget or self._llm_down:
             return
         facts = {"verdict": rep.verdict, "primary_scenario": rep.primary_scenario, "counts": rep.counts,
                  "match_ratio": rep.match_ratio,
