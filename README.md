@@ -105,7 +105,7 @@ python -m consistency_agent scenarios --llm-provider ollama -v
 ```
 
 `--llm-policy resolve` cho phép LLM nâng finding "cần xác nhận" thành "confirmed" (không bao giờ tự gỡ finding).
-Chi tiết: **[docs/SCENARIOS_RAG_LLM.md](docs/SCENARIOS_RAG_LLM.md)**.
+Danh sách provider và cơ chế an toàn: [docs/SCENARIOS_RAG_LLM.md](docs/SCENARIOS_RAG_LLM.md).
 
 ### Chưa có Source Code Analysis Agent? Tạo envelope từ thư mục code
 
@@ -131,61 +131,20 @@ python -m consistency_agent feedback reject-mapping  --project p1 --design-id pa
 
 ## 3. Agent làm gì?
 
-```
-normalize ─► monitor ─► analyze ─► plan ─► execute ─► review ─► knowledge ─► package
- (adapter)   └────────────── MAPE-K ──────────────────────┘   │
-                                               ├─ (review) 4 kịch bản + RAG (BM25) + few-shot + LLM/local reviewer
-                                               ├─ Graph Matching : ánh xạ component thiết kế ↔ package code (tên + cấu trúc)
-                                               ├─ Reflexion Model: convergence / divergence / absence
-                                               ├─ Rule Engine    : luật forbid/allow/require, layer, suy ra từ thiết kế
-                                               ├─ Component thiếu / thừa / "package ma" / chu trình
-                                               └─ Similarity & Drift + confidence từng finding
-```
+Agent đi qua 8 bước `normalize → monitor → analyze → plan → execute → review → knowledge → package`:
 
-Các loại vi phạm phát hiện được:
+- **Graph Matching** ánh xạ component thiết kế ↔ package code bằng tên + cấu trúc; **Rule Engine** kiểm tra từng
+  phụ thuộc; **Reflexion Model** chia phụ thuộc thành convergence / divergence / absence.
+- Mỗi finding có `confidence_score`, bằng chứng file/dòng và một trong **4 kịch bản**: khớp, code sai, code thiếu,
+  code rác (thêm `uncertain` khi chưa đủ bằng chứng). Bước review thêm ý kiến thứ hai bằng RAG + few-shot + LLM.
+- Vòng **MAPE-K** chọn chiến lược quét; **Knowledge** (SQLite) nhớ lần quét trước và phản hồi của người dùng.
 
-| `violation_type` | Ý nghĩa |
+| Chủ đề | Tài liệu |
 |---|---|
-| `forbidden_dependency` | Vi phạm luật cấm (kể cả cấm thư viện ngoài, vd domain → sqlalchemy) |
-| `layer_violation` | Layer trong phụ thuộc ngược lên layer ngoài |
-| `reverse_dependency` | Phụ thuộc ngược chiều so với thiết kế |
-| `cyclic_dependency` | Chu trình phụ thuộc giữa các component (dấu hiệu erosion) |
-| `unexpected_dependency` | Phụ thuộc có trong code nhưng không có trong thiết kế (divergence) |
-| `missing_dependency` | Phụ thuộc thiết kế/luật `require` không thấy trong code (absence) |
-| `missing_component` | Component thiết kế không tìm thấy trong code |
-| `unexpected_component` | Package trong code không có trong kiến trúc, hoặc import tới package không tồn tại |
-| `uncertain_mapping` | Ánh xạ chưa chắc chắn → cần người xác nhận |
-
-Mỗi finding có `confidence_score = mapping × rule_clarity × evidence × data_completeness` và
-`status`: `confirmed` / `needs_review` / `undetermined` (luật không đủ rõ) / `accepted`.
-Công thức chi tiết: **[docs/METRICS.md](docs/METRICS.md)**.
-
-### Cơ chế Adaptive (MAPE-K)
-
-| Pha | Việc làm thực tế |
-|---|---|
-| Monitor | Đếm node/cạnh, import chưa phân giải, trạng thái SCA, độ tin cậy node AEA; tính chữ ký từng package; đọc lần quét trước từ Knowledge |
-| Analyze | Đồ thị nhỏ/lớn, package nào thay đổi, tài liệu kiến trúc có đổi, tỷ lệ tên mơ hồ, chất lượng dữ liệu |
-| Plan | Luật P1–P7: tuân theo Coordinator; full khi chưa có baseline/thiết kế đổi/đồ thị nhỏ; **incremental** khi đồ thị lớn và ít thay đổi; **deep matching** khi tên mơ hồ hoặc lần trước nhiều kết quả tin cậy thấp; **nâng ngưỡng** khi dữ liệu kém |
-| Execute | Matching + Rule Engine + drift theo chiến lược; incremental thì tái sử dụng ánh xạ và finding của vùng không đổi |
-| Knowledge | SQLite: ánh xạ, chữ ký package, cạnh thực tế, finding, drift, quyết định người dùng |
-
-Luật P8–P10 điều khiển bước review: bật/tắt, phạm vi (mọi finding hay chỉ finding tin cậy thấp), ngân sách gọi LLM
-(nhân đôi khi Coordinator ghi chú "nên bật kiểm tra lại bằng LLM").
-Mọi quyết định được ghi trong `report.adaptation_trace` và `report.strategy.reasons`.
-
-### 4 kịch bản
-
-| Kịch bản | `scenario` | Gồm |
-|---|---|---|
-| 1. Khớp hoàn toàn | `match` | component ánh xạ chắc chắn + phụ thuộc convergence |
-| 2. Code sai so với thiết kế | `wrong` | phụ thuộc bị cấm, ngược layer, ngược chiều, chu trình |
-| 3. Code thiếu so với thiết kế | `missing` | component / phụ thuộc thiết kế không có trong code |
-| 4. Code rác | `junk` | `orphan` (code chết), `undocumented` (ngoài tài liệu), `phantom` (import tới module không tồn tại) |
-| (chưa đủ bằng chứng) | `uncertain` | ánh xạ chưa chắc, luật không quyết định |
-
-`report.scenario_report` cho kết luận `match / mismatch / inconclusive`, kịch bản chính, số lượng, danh sách từng
-kịch bản và đoạn tóm tắt.
+| Luồng xử lý, bảng luật MAPE-K P1–P10, quyết định kỹ thuật, khảo sát repo của nhóm | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Công thức ánh xạ, confidence, drift; 9 loại vi phạm và mức độ | [docs/METRICS.md](docs/METRICS.md) |
+| 4 kịch bản, RAG + few-shot + LLM | [docs/SCENARIOS_RAG_LLM.md](docs/SCENARIOS_RAG_LLM.md) |
+| Hợp đồng JSON vào/ra, tích hợp Coordinator / Reporting / Recommendation | [docs/INTEGRATION.md](docs/INTEGRATION.md) |
 
 ## 4. Cấu trúc thư mục
 
@@ -230,20 +189,10 @@ nên chưa chạy ở đây). Envelope code sinh bằng `extract-code` (dự ph�
 
 ## 6. Tích hợp
 
-* Đầu vào nhận **trực tiếp** output của AEA và SCA (đã đối chiếu schema trong repo của nhóm).
-* Đầu ra `ConsistencyReport` cho Reporting Agent; `to_coordinator_input()` cho Coordinator;
-  `to_recommendation_request()` cho Adaptive Recommendation Agent; `make_node()` cho LangGraph.
-* Đã chạy thật với Coordinator và Recommendation Agent:
-
-```bash
-git clone https://github.com/tranganhne/coordinator-agent ../coordinator-agent
-git clone https://github.com/huainguyn/Adaptive-Recommendation-Agent ../Adaptive-Recommendation-Agent
-pip install -r ../coordinator-agent/requirements.txt   # thư viện của Coordinator (pyyaml, ...)
-python scripts/integration_check.py --coordinator ../coordinator-agent --recommendation ../Adaptive-Recommendation-Agent
-```
-
-Chi tiết hợp đồng dữ liệu, ví dụ JSON vào/ra, đề xuất thay đổi cho agent khác: **[docs/INTEGRATION.md](docs/INTEGRATION.md)**.
-Kiến trúc và kết quả khảo sát repo: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+* Đầu vào nhận **trực tiếp** output của AEA và SCA. Đầu ra cho Reporting (`ConsistencyReport`), Coordinator
+  (`to_coordinator_input()`), Adaptive Recommendation (`to_recommendation_request()`) và LangGraph (`make_node()`).
+* Đã chạy thật với code của Coordinator và Recommendation Agent; cách chạy lại ở
+  [docs/INTEGRATION.md](docs/INTEGRATION.md) mục 2.
 
 ## 7. Hạn chế hiện tại
 

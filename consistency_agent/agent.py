@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import time
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any, Optional, TypedDict, Union
 
 from pydantic import ValidationError
@@ -19,7 +19,7 @@ from .adapters.architecture_adapter import to_design_model
 from .adapters.code_adapter import to_code_model
 from . import scenarios
 from .adaptive import mape_k
-from .adaptive.knowledge import KnowledgeStore
+from .adaptive.knowledge import KnowledgeStore, now_iso as _now
 from .config import AgentConfig
 from .core.checker import CheckOutput, ConsistencyChecker
 from .core.graph_matching import GraphMatcher, MappingResult
@@ -59,10 +59,6 @@ class CCAState(TypedDict, total=False):
     warnings: list[str]
     errors: list[str]
     report: ConsistencyReport
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 class ConsistencyCheckingAgent:

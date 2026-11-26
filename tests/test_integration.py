@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-from pathlib import Path
 
 import pytest
 
@@ -13,20 +12,15 @@ from consistency_agent.integration.coordinator import directive_from_coordinator
 from consistency_agent.integration.langgraph_node import make_node
 from consistency_agent.integration.recommendation import to_recommendation_request
 from consistency_agent.schemas.outputs import ConsistencyReport
-from tests.helpers import by_type, code_envelope, design_graph, rules
+from tests.helpers import EXAMPLES, ROOT, by_type, code_envelope, design_graph, load, rules
 
-ROOT = Path(__file__).resolve().parent.parent
-EX = ROOT / "examples"
+EX = EXAMPLES
 
 # Hợp đồng của coordinator_agent/schema.py (repo tranganhne/coordinator-agent)
 COORD_TYPES = {"forbidden_dependency", "missing_dependency", "divergence", "absence"}
 COORD_SOURCES = {"rule_engine", "graph_matching", "similarity"}
 COORD_FINDING_KEYS = {"id", "rule_id", "type", "severity", "source_component", "target_component", "file",
                       "line", "evidence", "confidence", "source"}
-
-
-def load(p: Path) -> dict:
-    return json.loads(p.read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")

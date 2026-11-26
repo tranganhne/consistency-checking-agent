@@ -18,11 +18,11 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Iterable
 
+from .core.confidence import SEVERITY_WEIGHT
 from .schemas.outputs import (ComponentMapping, DependencyCheck, Finding, ScenarioItem, ScenarioReport)
 
 WRONG_TYPES = {"forbidden_dependency", "layer_violation", "reverse_dependency", "cyclic_dependency"}
 MISSING_TYPES = {"missing_component", "missing_dependency"}
-SEVERITY_WEIGHT = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 LABEL_VI = {"match": "khớp hoàn toàn", "wrong": "code sai so với thiết kế", "missing": "code thiếu so với thiết kế",
             "junk": "code rác (thiết kế không có)", "uncertain": "chưa đủ bằng chứng"}
 
@@ -67,7 +67,7 @@ def build_report(findings: list[Finding], mappings: list[ComponentMapping],
                                                  detail="convergence"))
 
     grouped: dict[tuple[str, str, str, str], ScenarioItem] = {}
-    weight: dict[str, int] = defaultdict(int)
+    weight: dict[str, float] = defaultdict(float)
     for f in findings:
         if f.status == "accepted" or f.scenario is None:
             continue

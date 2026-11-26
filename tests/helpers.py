@@ -1,7 +1,17 @@
 """Tiện ích dựng dữ liệu test đúng định dạng đầu ra của AEA và SCA."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Iterable, Optional
+
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = ROOT / "examples"
+
+
+def load(path: Path) -> dict:
+    """Đọc một file JSON (UTF-8)."""
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def design_graph(nodes: Iterable, edges: Iterable[tuple[str, str]], system: str = "Test System") -> dict:

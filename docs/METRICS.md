@@ -24,6 +24,10 @@ conf   = 1 − (1 − 0.85·name') × (1 − 0.70·struct)
 * `0.40 ≤ conf` → `uncertain` (cần xác nhận)
 * còn lại → `unmapped`
 
+Không bao giờ kết luận "giống nhau" chỉ vì tên gần giống: tên gần giống mà không có cấu trúc tối đa
+0.85 × 0.80 = 0.68 < 0.75; chỉ có cấu trúc tối đa 0.70. Cả hai đều ra `uncertain` + finding `uncertain_mapping`
+cần người xác nhận (test 6, 6b, 6c).
+
 ## 2. Confidence score của finding
 
 ```
@@ -45,19 +49,19 @@ mapping = min(0.80, 0.90) = 0.80; rule_clarity = 0.7; evidence = 1.0;
 data_completeness = 1.0 × (0.85 + 1.0)/2 = 0.925 → **0.52 → needs_review** (vì node Notification do AEA
 trích từ văn bản với độ tin cậy 0.85 và ánh xạ `notify` chỉ dựa trên cấu trúc + tên mờ).
 
-## 3. Mức độ nghiêm trọng (severity)
+## 3. Các loại vi phạm và mức độ nghiêm trọng
 
-| Loại | Mặc định |
-|---|---|
-| forbidden_dependency | theo luật, mặc định high |
-| layer_violation | high (strict bỏ layer: medium) |
-| cyclic_dependency | high (2 node) / medium |
-| reverse_dependency | medium |
-| unexpected_dependency | medium (`design_only`) / low (`unspecified`) |
-| missing_dependency | medium (từ thiết kế) / theo luật `require` (mặc định high) |
-| missing_component | high nếu component có quan hệ trong thiết kế, ngược lại medium |
-| unexpected_component | high nếu là package ma; medium nếu nối với component thiết kế; còn lại low |
-| uncertain_mapping | low |
+| `violation_type` | Ý nghĩa | Mức độ mặc định |
+|---|---|---|
+| `forbidden_dependency` | Vi phạm luật cấm (kể cả cấm thư viện ngoài, vd domain → sqlalchemy) | theo luật, mặc định high |
+| `layer_violation` | Layer trong phụ thuộc ngược lên layer ngoài | high (strict bỏ layer: medium) |
+| `cyclic_dependency` | Chu trình phụ thuộc giữa các component (dấu hiệu erosion) | high (2 node) / medium |
+| `reverse_dependency` | Phụ thuộc ngược chiều so với thiết kế | medium |
+| `unexpected_dependency` | Phụ thuộc có trong code nhưng không có trong thiết kế (divergence) | medium (`design_only`) / low (`unspecified`) |
+| `missing_dependency` | Phụ thuộc thiết kế / luật `require` không thấy trong code (absence) | medium (từ thiết kế) / theo luật `require` (mặc định high) |
+| `missing_component` | Component thiết kế không tìm thấy trong code | high nếu có quan hệ trong thiết kế, ngược lại medium |
+| `unexpected_component` | Package ngoài kiến trúc hoặc import tới package không tồn tại | high (package ma) / medium (nối với component thiết kế) / low |
+| `uncertain_mapping` | Ánh xạ chưa chắc chắn, cần người xác nhận | low |
 
 ## 4. Similarity và Drift
 

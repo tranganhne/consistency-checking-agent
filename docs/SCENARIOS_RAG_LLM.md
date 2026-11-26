@@ -25,7 +25,7 @@ Việc xếp loại là **tất định** (`consistency_agent/scenarios.py`). B�
 }
 ```
 
-Mỗi finding có thêm `scenario`, `scenario_detail`, `llm_review`.
+Các trường mới trên finding (`scenario`, `scenario_detail`, `llm_review`): [INTEGRATION.md mục 5](INTEGRATION.md).
 
 ### Bộ dữ liệu demo 4 kịch bản
 
@@ -74,11 +74,7 @@ finding ──► truy vấn ──► RAG (BM25) ──────────
 
 ### Chi phí và thích ứng (MAPE-K)
 
-| Luật | Nội dung |
-|---|---|
-| P8 | Chọn chế độ review theo reviewer cấu hình: `off` / `local` / `llm`; Coordinator có thể tắt (`llm_review: false`) |
-| P9 | Có LLM: đồ thị nhỏ → rà soát mọi finding; đồ thị lớn → chỉ finding tin cậy thấp |
-| P10 | Lần trước > 30% kết quả tin cậy thấp **hoặc Coordinator ghi chú "nên bật kiểm tra lại bằng LLM"** → nhân đôi ngân sách (tối đa 100) |
+Luật P8–P10 quyết định chế độ, phạm vi và ngân sách review (bảng đầy đủ P1–P10: [ARCHITECTURE.md mục 4](ARCHITECTURE.md)).
 
 * Ngân sách `CCA_LLM_MAX_CALLS` (mặc định 20 lượt / lần quét); hết ngân sách → các finding còn lại dùng bộ cục bộ.
 * Cache câu trả lời theo `sha256(model + prompt)` trong SQLite (`llm_cache`) → quét lại không tốn lượt gọi.
@@ -102,12 +98,7 @@ liên quan cùng component (test `test_feedback_becomes_case_memory_and_few_shot
 | `openai` | đặt `OPENAI_API_KEY`, `--llm-provider openai` | Trả phí. |
 | `openai_compat` | `--llm-provider openai_compat --llm-base-url http://host:port/v1 --llm-model ...` | LM Studio, vLLM, OpenRouter... |
 
-Ví dụ (PowerShell):
-```powershell
-$env:GROQ_API_KEY = "gsk_..."
-python -m consistency_agent scenarios --llm-provider groq --llm-policy advisory -v
-```
-
+Lệnh mẫu bật Groq / Ollama: [README mục 2](../README.md#bật-llm-tùy-chọn).
 Thiếu key → agent vẫn chạy bằng bộ cục bộ và ghi cảnh báo trong `report.warnings`.
 
 ## 4. Trạng thái kiểm thử
@@ -115,5 +106,3 @@ Thiếu key → agent vẫn chạy bằng bộ cục bộ và ghi cảnh báo tr
 * Đường LLM được kiểm thử bằng **server giả lập chuẩn OpenAI** chạy cục bộ (`tests/test_review.py`): kiểm tra prompt có
   3 cặp few-shot + ngữ cảnh RAG, header Authorization, temperature 0, parse JSON, lọc `cited_docs` bịa, cache,
   ngân sách, fallback khi trả lời rác, policy resolve, gợi ý LLM từ Coordinator.
-* **Chưa chạy với một LLM thật** trong môi trường phát triển (không có API key). Chất lượng nhận xét của LLM thật cần
-  được đánh giá trên bộ dữ liệu có đáp án trước khi dùng `resolve`.

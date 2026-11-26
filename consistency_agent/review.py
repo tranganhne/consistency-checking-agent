@@ -20,6 +20,7 @@ import logging
 from typing import Optional
 
 from .adaptive.knowledge import KnowledgeStore
+from .core.checker import SEV_ORDER
 from .llm.providers import (LocalFewShotReasoner, Reviewer, ReviewRequest, build_messages, prompt_hash)
 from .rag.fewshot import CURATED, FewShotSelector, from_feedback
 from .rag.retriever import BM25Index, build_knowledge_base
@@ -28,7 +29,6 @@ from .schemas.outputs import Finding, LLMReview, ReviewMetadata, ScenarioReport
 
 log = logging.getLogger(__name__)
 LOW_CONF_STATUSES = {"needs_review", "undetermined"}
-SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 RESOLVE_MIN_CONF = 0.75
 
 
@@ -77,7 +77,7 @@ class ReviewEngine:
         if scope == "low_confidence":
             targets = [f for f in targets if f.status in LOW_CONF_STATUSES or f.violation_type == "uncertain_mapping"]
         targets.sort(key=lambda f: (f.status not in LOW_CONF_STATUSES and f.violation_type != "uncertain_mapping",
-                                    SEV_RANK[f.severity], f.finding_id))
+                                    SEV_ORDER[f.severity], f.finding_id))
         for f in targets:
             fin = finding_input(f)
             query = f"{LABEL_VI.get(f.scenario or '', '')} {f.violation_type} {f.scenario_detail} " \

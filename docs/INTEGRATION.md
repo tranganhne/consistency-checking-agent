@@ -47,6 +47,9 @@ State ghi: `consistency_report`, `coordinator_input`.
 lấy `downstream_payloads["consistency_checking"]` → chạy lại CCA với chỉ thị đó.
 
 ```bash
+git clone https://github.com/tranganhne/coordinator-agent ../coordinator-agent
+git clone https://github.com/huainguyn/Adaptive-Recommendation-Agent ../Adaptive-Recommendation-Agent
+pip install -r ../coordinator-agent/requirements.txt   # thư viện của Coordinator (pyyaml, ...)
 python scripts/integration_check.py --coordinator ../coordinator-agent --recommendation ../Adaptive-Recommendation-Agent
 ```
 

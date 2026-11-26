@@ -41,7 +41,8 @@ CREATE TABLE IF NOT EXISTS decisions (
 """
 
 
-def _now() -> str:
+def now_iso() -> str:
+    """Thời điểm hiện tại (UTC, ISO 8601) - dùng chung cho Knowledge và báo cáo."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
@@ -136,7 +137,7 @@ class KnowledgeStore:
 
     def cache_put(self, key: str, response: str, model: str) -> None:
         with self._conn() as c:
-            c.execute("INSERT OR REPLACE INTO llm_cache VALUES (?,?,?,?)", (key, response, model, _now()))
+            c.execute("INSERT OR REPLACE INTO llm_cache VALUES (?,?,?,?)", (key, response, model, now_iso()))
 
     # ------------------------------------------------------------ ghi
     def save_scan(self, project_id: str, scan_id: str, *, commit_hash: str, drift_score: float,
@@ -146,7 +147,7 @@ class KnowledgeStore:
         with self._conn() as c:
             c.execute("DELETE FROM scans WHERE project_id=? AND scan_id=?", (project_id, scan_id))
             c.execute("INSERT INTO scans VALUES (?,?,?,?,?,?,?,?,?,?)",
-                      (project_id, scan_id, _now(), commit_hash, drift_score, design_signature,
+                      (project_id, scan_id, now_iso(), commit_hash, drift_score, design_signature,
                        json.dumps(package_signatures), json.dumps(sorted(actual_edges)),
                        json.dumps(strategy, ensure_ascii=False), json.dumps(stats, ensure_ascii=False)))
             c.execute("DELETE FROM findings WHERE project_id=? AND scan_id=?", (project_id, scan_id))
@@ -154,7 +155,7 @@ class KnowledgeStore:
                           [(project_id, scan_id, f["fingerprint"], json.dumps(f, ensure_ascii=False)) for f in findings])
             c.execute("DELETE FROM mappings WHERE project_id=? AND source='auto'", (project_id,))
             c.executemany("INSERT OR REPLACE INTO mappings VALUES (?,?,?,?,?,?,?)",
-                          [(project_id, d, json.dumps(p), conf, "auto", st, _now())
+                          [(project_id, d, json.dumps(p), conf, "auto", st, now_iso())
                            for d, (p, conf, st) in auto_mappings.items()])
 
     def record_decision(self, project_id: str, fingerprint: str, decision: str, note: str = "") -> None:
@@ -162,7 +163,7 @@ class KnowledgeStore:
             raise ValueError("decision phải là 'accepted' hoặc 'false_positive'")
         with self._conn() as c:
             c.execute("INSERT OR REPLACE INTO decisions VALUES (?,?,?,?,?)",
-                      (project_id, fingerprint, decision, note, _now()))
+                      (project_id, fingerprint, decision, note, now_iso()))
 
     def set_user_mapping(self, project_id: str, design_id: str, packages: list[str], status: str = "confirmed") -> None:
         if status not in ("confirmed", "rejected"):
@@ -172,4 +173,4 @@ class KnowledgeStore:
                 c.execute("DELETE FROM mappings WHERE project_id=? AND design_id=? AND source='user' AND status='confirmed'",
                           (project_id, design_id))
             c.execute("INSERT OR REPLACE INTO mappings VALUES (?,?,?,?,?,?,?)",
-                      (project_id, design_id, json.dumps(packages), 1.0, "user", status, _now()))
+                      (project_id, design_id, json.dumps(packages), 1.0, "user", status, now_iso()))

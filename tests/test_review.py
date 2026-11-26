@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
 
 import pytest
 
@@ -20,13 +19,9 @@ from consistency_agent.integration.coordinator import directive_from_coordinator
 from consistency_agent.llm.providers import OpenAICompatLLM, create_reviewer, parse_review
 from consistency_agent.rag.fewshot import CURATED, FewShotSelector
 from consistency_agent.rag.retriever import BM25Index, load_corpus
+from tests.helpers import EXAMPLES, ROOT, load
 
-ROOT = Path(__file__).resolve().parent.parent
-SC = ROOT / "examples" / "scenarios"
-
-
-def load(p: Path) -> dict:
-    return json.loads(p.read_text(encoding="utf-8"))
+SC = EXAMPLES / "scenarios"
 
 
 DESIGN, RULES = load(SC / "design_architecture.json"), load(SC / "rules.json")

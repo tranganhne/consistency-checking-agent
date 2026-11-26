@@ -52,37 +52,7 @@ Cả 4 repo đều clone được và mình đã đọc mã nguồn thực tế.
 
 ## 3. Các module
 
-```
-consistency_agent/
-├── schemas/
-│   ├── inputs.py       # Hợp đồng vào: ArchitectureGraphIn (AEA), SourceCodeEnvelopeIn (SCA), RuleSet, StrategyDirective
-│   ├── internal.py     # Mô hình nội bộ: DesignModel, CodeModel (NetworkX)
-│   └── outputs.py      # Hợp đồng ra: ConsistencyReport, Finding, ComponentMapping, DriftMetrics, ...
-├── adapters/
-│   ├── architecture_adapter.py   # AEA -> DesignModel
-│   └── code_adapter.py           # SCA -> CodeModel (dựng tên module, phân giải import)
-├── core/
-│   ├── naming.py         # điểm tên: exact / core / head / acronym / synonym / fuzzy
-│   ├── graph_matching.py # ánh xạ component <-> package (tên + cấu trúc, lặp, neo cứng/mềm)
-│   ├── rule_engine.py    # luật tường minh, layer, suy ra từ thiết kế, chính sách mặc định
-│   ├── checker.py        # Reflexion Model: convergence/divergence/absence + sinh finding
-│   ├── confidence.py     # công thức confidence
-│   └── drift.py          # similarity / drift / violation index
-├── adaptive/
-│   ├── mape_k.py         # Monitor, Analyze, Plan (luật P1..P7)
-│   └── knowledge.py      # Knowledge: SQLite
-├── integration/
-│   ├── coordinator.py      # -> CoordinatorInput; <- chỉ thị chiến lược
-│   ├── recommendation.py   # -> RecommendationRequest (Adaptive Recommendation Agent)
-│   └── langgraph_node.py   # node cho workflow 5 agent
-├── scenarios.py            # 4 kịch bản: match / wrong / missing / junk (+ uncertain)
-├── rag/                    # retriever.py (BM25), fewshot.py, corpus/*.md
-├── llm/providers.py        # reviewer: LLM tương thích OpenAI (groq/ollama/openai) hoặc local-fewshot
-├── review.py               # RAG + few-shot + LLM review (cache, ngân sách, policy)
-├── tools/sca_fallback.py   # sinh envelope định dạng SCA bằng `ast` (khi chưa có tree-sitter)
-├── agent.py                # Facade + workflow normalize→monitor→analyze→plan→execute→knowledge→package
-└── __main__.py             # CLI
-```
+Cây thư mục và vai trò từng file: [README mục 4](../README.md#4-cấu-trúc-thư-mục).
 
 ## 4. Luồng xử lý
 
@@ -90,30 +60,35 @@ consistency_agent/
 normalize : validate + adapter  (AEA graph, SCA envelope, RuleSet, chỉ thị Coordinator)
 monitor   : kích thước graph, chất lượng dữ liệu, chữ ký package, baseline từ Knowledge
 analyze   : nhỏ/lớn, package nào đổi, thiết kế có đổi, tỷ lệ tên mơ hồ, chất lượng dữ liệu
-plan      : chọn scope (full/incremental), vùng tập trung, deep matching, ngưỡng tin cậy (P1..P7)
+plan      : áp luật P1–P10 (bảng dưới) -> AppliedStrategy
 execute   : Graph Matching → nâng phụ thuộc module lên component → Rule Engine → absence
             → component thiếu/thừa → chu trình → quyết định người dùng → carry-over → drift
-review    : xếp 4 kịch bản; RAG + few-shot + LLM rà soát finding (xem SCENARIOS_RAG_LLM.md)
+review    : xếp 4 kịch bản; RAG + few-shot + LLM rà soát finding (SCENARIOS_RAG_LLM.md)
 knowledge : lưu ánh xạ tự động, chữ ký package, cạnh thực tế, finding, drift
 package   : ConsistencyReport (JSON)
 ```
 
+Luật Plan (nguồn: `adaptive/mape_k.py`; lý do của từng quyết định ghi trong `report.strategy.reasons`):
+
+| Luật | Điều kiện | Hành động |
+|---|---|---|
+| P1 | Coordinator chỉ định scope / target_modules / threshold / deep_matching | Tuân theo |
+| P2 | Chưa có baseline hoặc tài liệu kiến trúc đã đổi | Quét full |
+| P3 | Đồ thị nhỏ (≤ 300 module và ≤ 40 component) | Quét full |
+| P4 | Đồ thị lớn, có baseline, < 30% package thay đổi | Incremental: xét lại vùng thay đổi, tái sử dụng ánh xạ + finding còn lại |
+| P5 | ≥ 30% package thay đổi | Quét full |
+| P6 | > 30% component tên mơ hồ, hoặc lần trước > 30% kết quả tin cậy thấp | Deep matching (4 vòng + bằng chứng nội dung module) |
+| P7 | SCA `PARTIAL`/`FAILED` hoặc độ tin cậy TB của node thiết kế < 0.8 | Nâng ngưỡng +0.1 (tối đa 0.9) |
+| P8 | Theo reviewer cấu hình; Coordinator có thể tắt (`llm_review: false`) | Review off / local / llm |
+| P9 | Có LLM: đồ thị nhỏ / lớn | Rà soát mọi finding / chỉ finding tin cậy thấp |
+| P10 | Lần trước > 30% tin cậy thấp, hoặc Coordinator ghi chú "nên bật kiểm tra lại bằng LLM" | Nhân đôi ngân sách LLM (tối đa 100) |
+
 ## 5. Graph Matching (Reflexion Model – bước mapping)
 
 Demo tuần 2 chọn Reflexion Model, nhưng hạn chế của công cụ cũ là **người dùng phải tự viết ánh xạ**.
-CCA giữ ánh xạ khai báo làm "neo" (nếu có) và **tự đề xuất** phần còn lại:
-
-* Điểm tên `name(D,P)` (xem `naming.py`), phạt nhẹ package sâu.
-* Điểm cấu trúc `struct(D,P)` = tỷ lệ cạnh thiết kế của D (tới các component đã neo) có phụ thuộc
-  cùng chiều trong code giữa P và package của component kia.
-* Kết hợp noisy-OR: `conf = 1 − (1 − 0.85·name)(1 − 0.70·struct)`.
-* Lặp tối đa 3 vòng (4 khi deep): cặp chắc chắn thành **neo cứng**, cặp chưa chắc thành **neo mềm**
-  (trọng số = confidence) → bằng chứng cấu trúc lan dần (similarity propagation rút gọn).
-* Gán tham lam 1-1; nếu ứng viên thứ hai cách < 0.08 → **mơ hồ** → `uncertain`.
-
-Vì sao không bao giờ kết luận "giống nhau" chỉ vì tên gần giống: tên gần giống tối đa
-0.85×0.8 = 0.68 < ngưỡng 0.75 nếu không có cấu trúc; chỉ có cấu trúc tối đa 0.70. Cả hai trường hợp
-đều ra `uncertain` + finding `uncertain_mapping` cần người xác nhận (test 6, 6b, 6c).
+CCA giữ ánh xạ khai báo làm "neo" (nếu có) và **tự đề xuất** phần còn lại bằng điểm tên + điểm cấu trúc, lặp nhiều
+vòng: cặp chắc chắn thành neo cứng, cặp chưa chắc thành neo mềm, để bằng chứng cấu trúc lan dần (similarity
+propagation rút gọn). Công thức, ngưỡng và lý do không kết luận chỉ vì tên gần giống: [METRICS.md mục 1](METRICS.md).
 
 ## 6. Rule Engine
 
