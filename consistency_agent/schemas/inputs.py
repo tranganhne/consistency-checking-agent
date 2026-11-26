@@ -183,6 +183,7 @@ class StrategyDirective(BaseModel):
     target_modules: list[str] = Field(default_factory=list)
     confidence_threshold: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     deep_matching: Optional[bool] = None
+    llm_review: Optional[bool] = None   # Coordinator gợi ý bật/tắt kiểm tra lại bằng LLM
 
 
 class CheckContext(BaseModel):

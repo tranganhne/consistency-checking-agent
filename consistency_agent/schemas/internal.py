@@ -21,6 +21,7 @@ class DesignComponent:
     confidence: float = 1.0          # độ tin cậy do AEA gán (text/LLM thường < 1)
     expected_in_code: bool = True    # actor / external_system thì không kỳ vọng có trong code
     code_hints: list[str] = field(default_factory=list)  # properties.code_paths / module
+    evidence: Optional[str] = None   # đoạn văn bản nguồn AEA trích ra (dùng cho RAG)
 
 
 @dataclass

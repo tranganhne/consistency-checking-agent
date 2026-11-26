@@ -20,5 +20,8 @@ cca = "consistency_agent.__main__:main"
 [tool.setuptools.packages.find]
 include = ["consistency_agent*"]
 
+[tool.setuptools.package-data]
+consistency_agent = ["rag/corpus/*.md"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

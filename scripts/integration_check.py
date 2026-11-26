@@ -66,10 +66,13 @@ def check_coordinator(repo: Path) -> None:
 
         down = res2.downstream_payloads.get("consistency_checking")
         print(f"Coordinator -> CCA downstream payload: {down}")
-        directive = directive_from_coordinator(down)
+        directive = directive_from_coordinator(down, p2.strategy_proposal.notes)
         r3 = run_cca(cca_kb, "scan-3", "code_faulty.json", directive.model_dump(exclude_none=True) if directive else None)
         print(f"scan-3 (theo chỉ thị Coordinator): scope={r3.strategy.scope} threshold={r3.strategy.confidence_threshold} "
-              f"source={r3.strategy.source} reasons={r3.strategy.reasons}")
+              f"llm_review={directive.llm_review if directive else None} source={r3.strategy.source}")
+        for reason in r3.strategy.reasons:
+            print(f"   - {reason}")
+        print(f"   4 kịch bản: {r3.scenario_report.verdict} / {r3.scenario_report.primary_scenario} {r3.scenario_report.counts}")
         assert p1.errors == [] and p2.errors == [], "Coordinator báo lỗi"
         assert not any("sai schema" in w for w in p1.warnings + p2.warnings), "Coordinator từ chối finding"
     sys.path.remove(str(repo))

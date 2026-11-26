@@ -2,6 +2,8 @@
 
     python -m consistency_agent check --design A.json --code B.json --rules R.json -o outputs/report.json
     python -m consistency_agent demo
+    python -m consistency_agent scenarios                     # demo 4 kịch bản (khớp / sai / thiếu / rác)
+    python -m consistency_agent scenarios --llm-provider groq # rà soát thêm bằng LLM (cần GROQ_API_KEY)
     python -m consistency_agent extract-code <thu_muc_ma_nguon> -o code.json
     python -m consistency_agent feedback accept --project P --fingerprint FP --note "..."
     python -m consistency_agent feedback confirm-mapping --project P --design-id entities --packages models
@@ -39,7 +41,7 @@ def _write(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def print_summary(r: ConsistencyReport) -> None:
+def print_summary(r: ConsistencyReport, verbose: bool = False) -> None:
     print(f"\n=== Consistency Checking Agent | {r.project_id} / {r.scan_id} | {r.status} ===")
     s = r.strategy
     print(f"Chiến lược: scope={s.scope} focus={s.focus_components or '-'} deep={s.deep_matching} "
@@ -62,8 +64,26 @@ def print_summary(r: ConsistencyReport) -> None:
     for f in r.findings:
         loc = (f"{f.file_path}:{f.line_number}" if f.line_number else f.file_path) if f.file_path else ""
         tgt = f" -> {f.target_component}" if f.target_component else ""
-        print(f"  {f.finding_id} [{f.severity:8}] {f.violation_type:22} {f.source_component}{tgt} "
-              f"conf={f.confidence_score:.2f} {f.status}{' (carried)' if f.carried_over else ''} {loc}")
+        print(f"  {f.finding_id} [{f.severity:8}] {(f.scenario or '-'):9} {f.violation_type:22} "
+              f"{f.source_component}{tgt} conf={f.confidence_score:.2f} {f.status}"
+              f"{' (carried)' if f.carried_over else ''} {loc}")
+    sr = r.scenario_report
+    if sr:
+        print(f"\nKỊCH BẢN: {sr.verdict.upper()} | chính: {sr.primary_scenario} | {sr.counts} | "
+              f"tỷ lệ khớp {sr.match_ratio:.0%}")
+        print(f"  Tóm tắt ({sr.summary_by}): {sr.summary}")
+    rv = r.review
+    if rv.mode != "off":
+        print(f"Review: mode={rv.mode} provider={rv.provider} model={rv.model} reviewed={rv.reviewed} "
+              f"llm_calls={rv.llm_calls} cache_hits={rv.cache_hits} fallbacks={rv.fallbacks} "
+              f"disagreements={rv.disagreements} status_changes={rv.status_changes} "
+              f"| RAG docs={rv.rag_documents} few-shot={rv.few_shot_pool}")
+        for f in r.findings:
+            if f.llm_review and (verbose or f.llm_review.verdict != "confirm"):
+                lr = f.llm_review
+                print(f"  {f.finding_id} reviewer={lr.verdict}/{lr.scenario} ({lr.confidence:.2f}): {lr.rationale[:160]}")
+        if rv.errors:
+            print("  Lỗi LLM: " + " | ".join(rv.errors[:3]))
     if r.warnings:
         print(f"\nCảnh báo ({len(r.warnings)}): " + " | ".join(r.warnings[:5]))
     if r.errors:
@@ -71,8 +91,33 @@ def print_summary(r: ConsistencyReport) -> None:
     print(f"Thời gian: {r.performance.total_ms:.1f} ms\n")
 
 
+def _llm_config(a: argparse.Namespace, cfg: AgentConfig) -> AgentConfig:
+    import os
+    if getattr(a, "llm_provider", None):
+        cfg.llm_provider = a.llm_provider
+    if getattr(a, "llm_model", None):
+        os.environ["CCA_LLM_MODEL"] = a.llm_model
+    if getattr(a, "llm_base_url", None):
+        os.environ["CCA_LLM_BASE_URL"] = a.llm_base_url
+    if getattr(a, "llm_policy", None):
+        cfg.llm_policy = a.llm_policy
+    if getattr(a, "llm_max_calls", None) is not None:
+        cfg.llm_max_calls = a.llm_max_calls
+    return cfg
+
+
+def _add_llm_args(p: argparse.ArgumentParser) -> None:
+    g = p.add_argument_group("RAG + few-shot + LLM")
+    g.add_argument("--llm-provider", choices=["none", "local", "groq", "ollama", "openai", "openai_compat"],
+                   help="Reviewer (mặc định: local - offline, không cần key)")
+    g.add_argument("--llm-model", help="Tên model (vd llama-3.3-70b-versatile, qwen2.5:7b-instruct)")
+    g.add_argument("--llm-base-url", help="URL /v1 cho openai_compat")
+    g.add_argument("--llm-policy", choices=["advisory", "resolve"])
+    g.add_argument("--llm-max-calls", type=int, help="Ngân sách số lần gọi LLM mỗi lần quét")
+
+
 def cmd_check(a: argparse.Namespace) -> int:
-    cfg = AgentConfig()
+    cfg = _llm_config(a, AgentConfig())
     if a.threshold is not None:
         cfg.confidence_threshold = a.threshold
     agent = ConsistencyCheckingAgent(cfg, knowledge=False if a.no_kb else (a.kb or None))
@@ -86,7 +131,7 @@ def cmd_check(a: argparse.Namespace) -> int:
     if a.recommendation_output:
         _write(Path(a.recommendation_output), to_recommendation_request(report))
     if not a.quiet:
-        print_summary(report)
+        print_summary(report, a.verbose)
     print(f"Đã ghi báo cáo JSON: {out}")
     return 0 if report.status != "FAILED" else 2
 
@@ -119,7 +164,38 @@ def cmd_demo(a: argparse.Namespace) -> int:
     print_summary(r3)
     _write(out_dir / "ecommerce.report.json", r3.model_dump(mode="json"))
     print(f"Kết quả JSON nằm trong thư mục: {out_dir}")
+    print("Xem thêm demo 4 kịch bản: python -m consistency_agent scenarios")
     return 0
+
+
+def cmd_scenarios(a: argparse.Namespace) -> int:
+    """Demo 4 kịch bản trên hệ thống Quản lý thư viện (examples/scenarios)."""
+    cfg = _llm_config(a, AgentConfig())
+    sc = EXAMPLES / "scenarios"
+    design, rules = _load(str(sc / "design_architecture.json")), _load(str(sc / "rules.json"))
+    expected = _load(str(sc / "expected.json")) or {}
+    out_dir = Path(a.output_dir)
+    rows = []
+    for name in ("1_match", "2_wrong", "3_missing", "4_junk"):
+        agent = ConsistencyCheckingAgent(cfg, knowledge=False)
+        r = agent.check(design, _load(str(sc / name / "code_envelope.json")), rules,
+                        context={"project_id": f"library-{name}", "scan_id": f"scan-{name}"})
+        print(f"\n################ Kịch bản {name} ################")
+        print_summary(r, a.verbose)
+        _write(out_dir / f"scenario_{name}.report.json", r.model_dump(mode="json"))
+        sr = r.scenario_report
+        exp = expected.get(name, {})
+        ok = sr is not None and (sr.verdict, sr.primary_scenario) == (exp.get("verdict"), exp.get("primary_scenario"))
+        rows.append((name, sr.verdict if sr else "-", sr.primary_scenario if sr else "-",
+                     sr.counts if sr else {}, r.drift.drift_score, r.review.mode, ok))
+    print("\n=== TỔNG HỢP 4 KỊCH BẢN ===")
+    print(f"{'kịch bản':10} {'verdict':9} {'chính':8} {'khớp':>4} {'sai':>4} {'thiếu':>5} {'rác':>4} "
+          f"{'drift':>6}  review  đúng kỳ vọng")
+    for name, v, p, c, d, mode, ok in rows:
+        print(f"{name:10} {v:9} {p:8} {c.get('match', 0):>4} {c.get('wrong', 0):>4} {c.get('missing', 0):>5} "
+              f"{c.get('junk', 0):>4} {d:>6.3f}  {mode:6}  {'OK' if ok else 'KHÁC'}")
+    print(f"Kết quả JSON: {out_dir}/scenario_*.report.json")
+    return 0 if all(r[-1] for r in rows) else 1
 
 
 def cmd_extract(a: argparse.Namespace) -> int:
@@ -166,7 +242,15 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--coordinator-output", help="Ghi thêm CoordinatorInput JSON")
     c.add_argument("--recommendation-output", help="Ghi thêm RecommendationRequest JSON")
     c.add_argument("-q", "--quiet", action="store_true")
+    c.add_argument("-v", "--verbose", action="store_true", help="In nhận xét của reviewer cho mọi finding")
+    _add_llm_args(c)
     c.set_defaults(func=cmd_check)
+
+    sc = sub.add_parser("scenarios", help="Demo 4 kịch bản: khớp / code sai / code thiếu / code rác")
+    sc.add_argument("--output-dir", default="outputs")
+    sc.add_argument("-v", "--verbose", action="store_true")
+    _add_llm_args(sc)
+    sc.set_defaults(func=cmd_scenarios)
 
     d = sub.add_parser("demo", help="Chạy 3 kịch bản demo có sẵn")
     d.add_argument("--output-dir", default="outputs")

@@ -20,7 +20,7 @@ def test_mape_k_trace_and_knowledge_between_scans(tmp_path):
     kb = str(tmp_path / "kb.sqlite")
     r1 = ConsistencyCheckingAgent(knowledge=kb).check(design_graph(NODES, EDGES), code_envelope(CODE),
                                                       context={"project_id": "p", "scan_id": "s1"})
-    assert phases(r1) == ["monitor", "analyze", "plan", "execute", "knowledge"]
+    assert phases(r1) == ["monitor", "analyze", "plan", "execute", "execute", "knowledge"]  # execute: kiểm tra + review
     assert any(x.startswith("P2") for x in r1.strategy.reasons)  # chưa có baseline
     assert r1.adaptation_trace[-1].detail["persisted"] is True
 

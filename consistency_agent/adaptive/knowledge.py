@@ -8,6 +8,7 @@ Bảng:
   mappings   : ánh xạ component -> package (nguồn 'auto' hoặc 'user'), có trạng thái rejected
   findings   : finding của từng lần quét (để carry-over khi quét incremental)
   decisions  : quyết định của người dùng trên finding (accepted / false_positive)
+  llm_cache  : cache câu trả lời LLM theo hash(prompt) -> không gọi lại API cho cùng một câu hỏi
 """
 from __future__ import annotations
 
@@ -32,6 +33,8 @@ CREATE TABLE IF NOT EXISTS mappings (
     PRIMARY KEY (project_id, design_id, source, packages));
 CREATE TABLE IF NOT EXISTS findings (
     project_id TEXT NOT NULL, scan_id TEXT NOT NULL, fingerprint TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS llm_cache (
+    cache_key TEXT PRIMARY KEY, response TEXT NOT NULL, model TEXT, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS decisions (
     project_id TEXT NOT NULL, fingerprint TEXT NOT NULL, decision TEXT NOT NULL, note TEXT,
     created_at TEXT NOT NULL, PRIMARY KEY (project_id, fingerprint));
@@ -112,6 +115,28 @@ class KnowledgeStore:
             rows = c.execute("SELECT fingerprint, decision, note FROM decisions WHERE project_id=?",
                              (project_id,)).fetchall()
         return {fp: {"decision": d, "note": n or ""} for fp, d, n in rows}
+
+    def feedback_cases(self, project_id: str) -> list[dict]:
+        """Finding đã được người dùng đánh giá (kèm nội dung finding mới nhất) -> case memory / few-shot."""
+        with self._conn() as c:
+            rows = c.execute(
+                "SELECT d.fingerprint, d.decision, d.note, f.data FROM decisions d "
+                "JOIN findings f ON f.project_id = d.project_id AND f.fingerprint = d.fingerprint "
+                "WHERE d.project_id=? ORDER BY f.rowid DESC", (project_id,)).fetchall()
+        out: dict[str, dict] = {}
+        for fp, decision, note, data in rows:
+            if fp not in out:
+                out[fp] = {**json.loads(data), "fingerprint": fp, "decision": decision, "note": note or ""}
+        return list(out.values())
+
+    def cache_get(self, key: str) -> Optional[str]:
+        with self._conn() as c:
+            row = c.execute("SELECT response FROM llm_cache WHERE cache_key=?", (key,)).fetchone()
+        return row[0] if row else None
+
+    def cache_put(self, key: str, response: str, model: str) -> None:
+        with self._conn() as c:
+            c.execute("INSERT OR REPLACE INTO llm_cache VALUES (?,?,?,?)", (key, response, model, _now()))
 
     # ------------------------------------------------------------ ghi
     def save_scan(self, project_id: str, scan_id: str, *, commit_hash: str, drift_score: float,

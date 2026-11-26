@@ -4,7 +4,7 @@
   "project_id": "py-clean-arch",
   "scan_id": "scan-2-faulty",
   "commit_hash": "",
-  "generated_at": "2026-11-26T15:48:28+00:00",
+  "generated_at": "2026-11-26T17:11:54+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -13,8 +13,12 @@
     "deep_matching": false,
     "confidence_threshold": 0.7,
     "mapping_accept_threshold": 0.75,
+    "review_mode": "local",
+    "review_scope": "all",
+    "llm_budget": 0,
     "reasons": [
-      "P3: đồ thị nhỏ (79 module, 9 component) -> quét toàn bộ."
+      "P3: đồ thị nhỏ (79 module, 9 component) -> quét toàn bộ.",
+      "P8: chưa cấu hình LLM -> review bằng RAG + few-shot cục bộ (offline)."
     ],
     "source": "agent"
   },
@@ -62,8 +66,12 @@
         "deep_matching": false,
         "confidence_threshold": 0.7,
         "mapping_accept_threshold": 0.75,
+        "review_mode": "local",
+        "review_scope": "all",
+        "llm_budget": 0,
         "reasons": [
-          "P3: đồ thị nhỏ (79 module, 9 component) -> quét toàn bộ."
+          "P3: đồ thị nhỏ (79 module, 9 component) -> quét toàn bộ.",
+          "P8: chưa cấu hình LLM -> review bằng RAG + few-shot cục bộ (offline)."
         ],
         "source": "agent"
       }
@@ -93,6 +101,30 @@
         },
         "findings": 5,
         "carried_over": 0
+      }
+    },
+    {
+      "phase": "execute",
+      "detail": {
+        "step": "scenario_classification+review",
+        "verdict": "mismatch",
+        "primary_scenario": "junk",
+        "counts": {
+          "match": 18,
+          "wrong": 1,
+          "missing": 0,
+          "junk": 4,
+          "uncertain": 0
+        },
+        "mode": "local",
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "reviewed": 5,
+        "llm_calls": 0,
+        "cache_hits": 0,
+        "fallbacks": 0,
+        "status_changes": 0,
+        "disagreements": 0
       }
     },
     {
@@ -831,7 +863,36 @@
         }
       ],
       "recommended_action": "Bổ sung 'domain' vào tài liệu kiến trúc (nếu là component hợp lệ) hoặc gộp vào component phù hợp; nếu là import tới package không tồn tại, sửa import.",
-      "carried_over": false
+      "carried_over": false,
+      "scenario": "junk",
+      "scenario_detail": "phantom",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "junk",
+        "confidence": 0.7537,
+        "rationale": "Gần nhất với ví dụ fs-junk-2 (confirm): Import tới module không tồn tại sẽ gây ImportError; đây là dấu vết refactor còn sót. Tài liệu liên quan: [scenarios#kich-ban-4-code-rac-thiet-ke-khong-co] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 4 - code rác, thiết kế không có; [scenarios#kich-ban-2-code-sai-so-voi-thiet-ke] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 2 - code sai so với thiết kế.",
+        "suggested_fix": "Sửa đường dẫn import hoặc xóa import.",
+        "retrieved_docs": [
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke",
+          "design:entities",
+          "scenarios#kich-ban-1-khop-hoan-toan"
+        ],
+        "cited_docs": [
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke"
+        ],
+        "few_shot_ids": [
+          "fs-junk-2",
+          "fs-junk-1",
+          "fs-junk-3"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
     },
     {
       "finding_id": "CCA-0002",
@@ -871,7 +932,36 @@
         }
       ],
       "recommended_action": "Bổ sung 'infrastructure' vào tài liệu kiến trúc (nếu là component hợp lệ) hoặc gộp vào component phù hợp; nếu là import tới package không tồn tại, sửa import.",
-      "carried_over": false
+      "carried_over": false,
+      "scenario": "junk",
+      "scenario_detail": "phantom",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "junk",
+        "confidence": 0.7679,
+        "rationale": "Gần nhất với ví dụ fs-junk-2 (confirm): Import tới module không tồn tại sẽ gây ImportError; đây là dấu vết refactor còn sót. Tài liệu liên quan: [scenarios#kich-ban-4-code-rac-thiet-ke-khong-co] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 4 - code rác, thiết kế không có; [layered_architecture#phan-lop-chat-va-long] Kiến trúc phân lớp - Phân lớp chặt và lỏng.",
+        "suggested_fix": "Sửa đường dẫn import hoặc xóa import.",
+        "retrieved_docs": [
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "layered_architecture#phan-lop-chat-va-long",
+          "remediation#xu-ly-code-rac",
+          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke"
+        ],
+        "cited_docs": [
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "layered_architecture#phan-lop-chat-va-long"
+        ],
+        "few_shot_ids": [
+          "fs-junk-2",
+          "fs-junk-1",
+          "fs-junk-3"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
     },
     {
       "finding_id": "CCA-0003",
@@ -911,7 +1001,36 @@
         }
       ],
       "recommended_action": "Đảo chiều phụ thuộc: định nghĩa interface ở layer trong (usecases) và để layer ngoài (dependency_injection) hiện thực nó (Dependency Inversion).",
-      "carried_over": false
+      "carried_over": false,
+      "scenario": "wrong",
+      "scenario_detail": "layer_violation",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "wrong",
+        "confidence": 1.0,
+        "rationale": "Gần nhất với ví dụ fs-wrong-4 (confirm): Use case chỉ cần abstraction nhưng abstraction lại đặt trong module DI chứa driver cụ thể, nên vẫn kéo phụ thuộc ra layer ngoài. Tài liệu liên quan: [design:dependency_injection] Thiết kế: Dependency Injection; [rule:layer:composition] Layer composition.",
+        "suggested_fix": "Chuyển AbstractUnitOfWork vào layer application; DI chỉ hiện thực và lắp ráp.",
+        "retrieved_docs": [
+          "design:dependency_injection",
+          "rule:layer:composition",
+          "rule:layer:application",
+          "design:usecases"
+        ],
+        "cited_docs": [
+          "design:dependency_injection",
+          "rule:layer:composition"
+        ],
+        "few_shot_ids": [
+          "fs-wrong-4",
+          "fs-wrong-2",
+          "fs-junk-7"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
     },
     {
       "finding_id": "CCA-0004",
@@ -951,7 +1070,36 @@
         }
       ],
       "recommended_action": "Xác nhận phụ thuộc controllers -> infrastructure: nếu có chủ đích, cập nhật tài liệu kiến trúc / thêm luật allow; nếu không, gỡ bỏ.",
-      "carried_over": false
+      "carried_over": false,
+      "scenario": "junk",
+      "scenario_detail": "dependency_to_junk",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "junk",
+        "confidence": 1.0,
+        "rationale": "Gần nhất với ví dụ fs-junk-5 (confirm): Phụ thuộc trỏ tới package không tồn tại: là một phần của code rác, sẽ lỗi khi chạy. Tài liệu liên quan: [layered_architecture#phan-lop-chat-va-long] Kiến trúc phân lớp - Phân lớp chặt và lỏng; [design:database] Thiết kế: Database.",
+        "suggested_fix": "Xóa hoặc sửa import tới module không tồn tại.",
+        "retrieved_docs": [
+          "layered_architecture#phan-lop-chat-va-long",
+          "design:database",
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke"
+        ],
+        "cited_docs": [
+          "layered_architecture#phan-lop-chat-va-long",
+          "design:database"
+        ],
+        "few_shot_ids": [
+          "fs-junk-5",
+          "fs-junk-7",
+          "fs-junk-6"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
     },
     {
       "finding_id": "CCA-0005",
@@ -985,7 +1133,36 @@
         }
       ],
       "recommended_action": "Xác nhận phụ thuộc entities -> domain: nếu có chủ đích, cập nhật tài liệu kiến trúc / thêm luật allow; nếu không, gỡ bỏ.",
-      "carried_over": false
+      "carried_over": false,
+      "scenario": "junk",
+      "scenario_detail": "dependency_to_junk",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "junk",
+        "confidence": 1.0,
+        "rationale": "Gần nhất với ví dụ fs-junk-5 (confirm): Phụ thuộc trỏ tới package không tồn tại: là một phần của code rác, sẽ lỗi khi chạy. Tài liệu liên quan: [design:entities] Thiết kế: Domain Entities; [rule:R2] Luật R2 (forbid).",
+        "suggested_fix": "Xóa hoặc sửa import tới module không tồn tại.",
+        "retrieved_docs": [
+          "design:entities",
+          "rule:R2",
+          "rule:R4",
+          "rule:layer:domain"
+        ],
+        "cited_docs": [
+          "design:entities",
+          "rule:R2"
+        ],
+        "few_shot_ids": [
+          "fs-junk-5",
+          "fs-junk-7",
+          "fs-junk-6"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
     }
   ],
   "drift": {
@@ -1024,6 +1201,219 @@
       ],
       "gone_since_last_scan": []
     }
+  },
+  "scenario_report": {
+    "verdict": "mismatch",
+    "primary_scenario": "junk",
+    "scenarios_present": [
+      "match",
+      "wrong",
+      "junk"
+    ],
+    "counts": {
+      "match": 18,
+      "wrong": 1,
+      "missing": 0,
+      "junk": 4,
+      "uncertain": 0
+    },
+    "match": [
+      {
+        "kind": "component",
+        "source": "controllers",
+        "target": "controllers",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "usecases",
+        "target": "usecases",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "repositories",
+        "target": "repositories",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "entities",
+        "target": "models",
+        "detail": "synonym+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "dependency_injection",
+        "target": "di",
+        "detail": "acronym+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "settings",
+        "target": "settings",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "shared",
+        "target": "common",
+        "detail": "synonym+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "controllers",
+        "target": "dependency_injection",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "controllers",
+        "target": "entities",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "controllers",
+        "target": "shared",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "controllers",
+        "target": "usecases",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "dependency_injection",
+        "target": "repositories",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "dependency_injection",
+        "target": "settings",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "entities",
+        "target": "shared",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "repositories",
+        "target": "entities",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "repositories",
+        "target": "shared",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "usecases",
+        "target": "entities",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "usecases",
+        "target": "shared",
+        "detail": "convergence",
+        "finding_ids": []
+      }
+    ],
+    "wrong": [
+      {
+        "kind": "dependency",
+        "source": "usecases",
+        "target": "dependency_injection",
+        "detail": "layer_violation",
+        "finding_ids": [
+          "CCA-0003"
+        ]
+      }
+    ],
+    "missing": [],
+    "junk": [
+      {
+        "kind": "component",
+        "source": "domain",
+        "target": "",
+        "detail": "phantom",
+        "finding_ids": [
+          "CCA-0001"
+        ]
+      },
+      {
+        "kind": "component",
+        "source": "infrastructure",
+        "target": "",
+        "detail": "phantom",
+        "finding_ids": [
+          "CCA-0002"
+        ]
+      },
+      {
+        "kind": "dependency",
+        "source": "controllers",
+        "target": "infrastructure",
+        "detail": "dependency_to_junk",
+        "finding_ids": [
+          "CCA-0004"
+        ]
+      },
+      {
+        "kind": "dependency",
+        "source": "entities",
+        "target": "domain",
+        "detail": "dependency_to_junk",
+        "finding_ids": [
+          "CCA-0005"
+        ]
+      }
+    ],
+    "uncertain": [],
+    "match_ratio": 0.7826,
+    "summary": "Kết luận: KHÔNG khớp; kịch bản chính: code rác (thiết kế không có). Tỷ lệ khớp 78% (18 phần tử khớp). Code sai so với thiết kế (1): usecases -> dependency_injection. Code rác/ngoài kiến trúc (4): domain (phantom), infrastructure (phantom), controllers -> infrastructure và 1 mục khác.",
+    "summary_by": "template"
+  },
+  "review": {
+    "mode": "local",
+    "provider": "local-fewshot",
+    "model": "knn-fewshot-v1",
+    "policy": "advisory",
+    "reviewed": 5,
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "fallbacks": 0,
+    "status_changes": 0,
+    "disagreements": 0,
+    "rag_documents": 40,
+    "few_shot_pool": 18,
+    "errors": []
   },
   "statistics": {
     "total_findings": 5,
@@ -1227,16 +1617,17 @@
     ]
   },
   "performance": {
-    "total_ms": 55.355,
+    "total_ms": 55.357,
     "phase_ms": {
-      "normalize": 5.542,
-      "monitor": 0.579,
-      "analyze": 3.437,
-      "plan": 0.047,
-      "graph_matching": 41.021,
-      "rule_engine_and_drift": 1.836,
-      "execute": 43.424,
-      "knowledge": 2.326
+      "normalize": 5.419,
+      "monitor": 0.614,
+      "analyze": 3.012,
+      "plan": 0.053,
+      "graph_matching": 34.797,
+      "rule_engine_and_drift": 1.807,
+      "execute": 37.107,
+      "review": 5.197,
+      "knowledge": 3.955
     },
     "design_nodes": 9,
     "design_edges": 13,

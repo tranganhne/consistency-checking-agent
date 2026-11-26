@@ -210,12 +210,15 @@ class ConsistencyChecker:
                 continue  # đã được báo trong finding unexpected_component
             evidence_f = cf.EVIDENCE_PHANTOM if info.phantom else cf.EVIDENCE_IMPORT
             parts = (min(self._map_conf(s), self._map_conf(t)), v.clarity, evidence_f, self._completeness(s, t))
-            findings.append(self._finding(
+            ef = self._finding(
                 v.violation_type, v.severity or "medium", parts, v.rule_id,
                 f"{v.description} ({info.count} lần import)", s, t, v.expected,
                 f"{self._label(s)} -> {self._label(t)}", info.evidence,
                 detected_by="rule_engine" if v.verdict == "forbidden" else "graph_matching",
-                undetermined=v.verdict == "undetermined"))
+                undetermined=v.verdict == "undetermined")
+            if code_only_endpoint:
+                ef.scenario_detail = "to_junk"  # phụ thuộc nối với package ngoài kiến trúc
+            findings.append(ef)
 
         # ---- 3. thư viện ngoài (chỉ luật tường minh external:...)
         for (s, lib), info in sorted(ext.items()):
@@ -287,25 +290,33 @@ class ConsistencyChecker:
                 comp_ev = [EvidenceItem(file_path=self.code.modules[m], statement=f"module {m}")
                            for m in files_first[:3]] + comp_ev
             touches_design = any(a in mapped or b in mapped for a, b in related)
+            used_by_design = any(b == node and a in mapped for a, b in related)
+            junk_kind = "phantom" if is_phantom else ("undocumented" if used_by_design else "orphan")
             # package "ma": import tới module không tồn tại -> lỗi chắc chắn (ImportError khi chạy)
             sev = "high" if is_phantom else ("medium" if touches_design else "low")
             name = node[5:]
             desc = (f"Package '{name}' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), "
                     f"cũng không có trong kiến trúc." if is_phantom else
                     f"Package '{name}' ({len(node_modules[node])} module) có trong mã nguồn nhưng không được mô tả "
-                    f"trong kiến trúc thiết kế.")
+                    f"trong kiến trúc thiết kế" + (
+                        "; không component thiết kế nào dùng tới -> ứng viên code chết." if junk_kind == "orphan"
+                        else "; đang được component thiết kế sử dụng -> cần bổ sung vào tài liệu."))
             parts = (cf.CODE_ONLY_NODE_MAPPING, 0.9 if is_phantom else 0.8, cf.EVIDENCE_IMPORT, self.code_factor)
             if not in_focus(node, *[x for e in related for x in e]):
                 continue
-            findings.append(self._finding(
+            uf = self._finding(
                 "unexpected_component", sev, parts, "DESIGN:component-set", desc, node, "",
-                "(không có trong thiết kế)", f"{name} tồn tại trong code", comp_ev, detected_by="graph_matching"))
+                "(không có trong thiết kế)", f"{name} tồn tại trong code", comp_ev, detected_by="graph_matching")
+            uf.scenario_detail = junk_kind
+            findings.append(uf)
 
         # ---- 7. chu trình phụ thuộc (dấu hiệu erosion)
         g = nx.DiGraph()
-        g.add_edges_from(actual_edges)
+        g.add_edges_from(sorted(actual_edges))  # thứ tự cố định -> kết quả lặp lại được
         seen: set[frozenset] = set()
-        for cyc in nx.simple_cycles(g, length_bound=6):
+        for raw_cyc in nx.simple_cycles(g, length_bound=6):
+            start = raw_cyc.index(min(raw_cyc))  # xoay về node nhỏ nhất -> fingerprint ổn định giữa các lần chạy
+            cyc = raw_cyc[start:] + raw_cyc[:start]
             key = frozenset(cyc)
             if key in seen or len(seen) >= 50:
                 continue

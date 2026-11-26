@@ -21,6 +21,11 @@ Các luật Plan (đánh số để trích dẫn trong báo cáo):
       (4 vòng lan truyền cấu trúc + bằng chứng nội dung module).
   P7  Dữ liệu kém (SCA PARTIAL/FAILED hoặc độ tin cậy trung bình của node thiết kế < 0.8)
       -> nâng ngưỡng tin cậy +0.1 (tối đa 0.9): nhiều finding chuyển sang "cần xác nhận".
+  P8  Chế độ review (RAG + few-shot + LLM): theo reviewer được cấu hình (off / local / llm);
+      Coordinator có thể bật/tắt (llm_review).
+  P9  Có LLM thật: đồ thị nhỏ -> rà soát mọi finding; đồ thị lớn -> chỉ finding tin cậy thấp (tiết kiệm chi phí).
+  P10 Lần trước >30% kết quả tin cậy thấp hoặc Coordinator yêu cầu kiểm tra lại bằng LLM -> nhân đôi
+      ngân sách gọi LLM (tối đa 100).
 """
 from __future__ import annotations
 
@@ -124,7 +129,8 @@ def analyze(obs: Observation, design: DesignModel, code: CodeModel, cfg: AgentCo
                     details={"ambiguous_components": ambiguous, "expected_components": len(expected)})
 
 
-def plan(obs: Observation, ana: Analysis, directive: Optional[StrategyDirective], cfg: AgentConfig) -> AppliedStrategy:
+def plan(obs: Observation, ana: Analysis, directive: Optional[StrategyDirective], cfg: AgentConfig,
+         reviewer_kind: str = "local") -> AppliedStrategy:
     reasons: list[str] = []
     from_coord = False
     directive = directive or StrategyDirective()
@@ -181,8 +187,33 @@ def plan(obs: Observation, ana: Analysis, directive: Optional[StrategyDirective]
         deep = True
         reasons.append(f"P6: lần quét trước {ana.previous_low_conf_ratio:.0%} kết quả tin cậy thấp -> bật deep matching.")
 
+    # review (RAG + few-shot + LLM)
+    review_mode, review_scope, budget = reviewer_kind, "all", 0
+    if directive.llm_review is False:
+        review_mode = "off"
+        from_coord = True
+        reasons.append("P8: Coordinator tắt bước review.")
+    elif reviewer_kind == "off":
+        reasons.append("P8: không cấu hình reviewer (CCA_LLM_PROVIDER=none) -> bỏ qua review.")
+    elif reviewer_kind == "local":
+        reasons.append("P8: chưa cấu hình LLM -> review bằng RAG + few-shot cục bộ (offline)."
+                       + (" Coordinator đề nghị kiểm tra lại bằng LLM: đặt CCA_LLM_PROVIDER (groq/ollama/...)."
+                          if directive.llm_review else ""))
+    else:
+        budget = cfg.llm_max_calls
+        if ana.size_class == "large":
+            review_scope = "low_confidence"
+            reasons.append("P9: đồ thị lớn -> LLM chỉ rà soát finding tin cậy thấp.")
+        else:
+            reasons.append("P9: đồ thị nhỏ -> LLM rà soát mọi finding (trong ngân sách).")
+        if directive.llm_review or ana.previous_low_conf_ratio > cfg.low_conf_deep_ratio:
+            budget = min(100, budget * 2)
+            from_coord = from_coord or bool(directive.llm_review)
+            reasons.append(f"P10: cần kiểm tra lại nhiều kết quả tin cậy thấp -> ngân sách LLM {budget} lượt.")
+
     source = "agent+coordinator" if from_coord and len(reasons) > 1 else ("coordinator" if from_coord else "agent")
     return AppliedStrategy(scope=scope, focus_components=focus, matching_rounds=4 if deep else 3,  # type: ignore
                            deep_matching=deep, confidence_threshold=threshold,
-                           mapping_accept_threshold=cfg.mapping_accept_threshold, reasons=reasons,
-                           source=source)  # type: ignore[arg-type]
+                           mapping_accept_threshold=cfg.mapping_accept_threshold,
+                           review_mode=review_mode, review_scope=review_scope, llm_budget=budget,  # type: ignore
+                           reasons=reasons, source=source)  # type: ignore[arg-type]

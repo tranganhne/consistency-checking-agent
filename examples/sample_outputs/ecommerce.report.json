@@ -4,7 +4,7 @@
   "project_id": "ecommerce-demo",
   "scan_id": "scan-ecommerce-1",
   "commit_hash": "",
-  "generated_at": "2026-11-26T15:48:28+00:00",
+  "generated_at": "2026-11-26T17:11:54+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -13,8 +13,12 @@
     "deep_matching": false,
     "confidence_threshold": 0.7,
     "mapping_accept_threshold": 0.75,
+    "review_mode": "local",
+    "review_scope": "all",
+    "llm_budget": 0,
     "reasons": [
-      "P2: chưa có lần quét trước trong Knowledge -> quét toàn bộ."
+      "P2: chưa có lần quét trước trong Knowledge -> quét toàn bộ.",
+      "P8: chưa cấu hình LLM -> review bằng RAG + few-shot cục bộ (offline)."
     ],
     "source": "agent"
   },
@@ -59,8 +63,12 @@
         "deep_matching": false,
         "confidence_threshold": 0.7,
         "mapping_accept_threshold": 0.75,
+        "review_mode": "local",
+        "review_scope": "all",
+        "llm_budget": 0,
         "reasons": [
-          "P2: chưa có lần quét trước trong Knowledge -> quét toàn bộ."
+          "P2: chưa có lần quét trước trong Knowledge -> quét toàn bộ.",
+          "P8: chưa cấu hình LLM -> review bằng RAG + few-shot cục bộ (offline)."
         ],
         "source": "agent"
       }
@@ -84,6 +92,30 @@
         },
         "findings": 3,
         "carried_over": 0
+      }
+    },
+    {
+      "phase": "execute",
+      "detail": {
+        "step": "scenario_classification+review",
+        "verdict": "mismatch",
+        "primary_scenario": "wrong",
+        "counts": {
+          "match": 7,
+          "wrong": 2,
+          "missing": 0,
+          "junk": 1,
+          "uncertain": 0
+        },
+        "mode": "local",
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "reviewed": 3,
+        "llm_calls": 0,
+        "cache_hits": 0,
+        "fallbacks": 0,
+        "status_changes": 0,
+        "disagreements": 0
       }
     },
     {
@@ -337,7 +369,36 @@
         }
       ],
       "recommended_action": "Loại bỏ phụ thuộc trực tiếp web_app -> order_service; đi qua component trung gian được phép (vd interface/use case) hoặc đảo phụ thuộc bằng abstraction.",
-      "carried_over": false
+      "carried_over": false,
+      "scenario": "wrong",
+      "scenario_detail": "forbidden_dependency",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "wrong",
+        "confidence": 0.7752,
+        "rationale": "Gần nhất với ví dụ fs-wrong-1 (confirm): Có câu lệnh import cụ thể vi phạm luật tường minh: presentation gọi tắt qua layer application. Tài liệu liên quan: [rule:R1] Luật R1 (forbid); [design:web_app] Thiết kế: Web App.",
+        "suggested_fix": "Chuyển lời gọi BookRepository vào service và để API chỉ gọi service.",
+        "retrieved_docs": [
+          "rule:R1",
+          "design:web_app",
+          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke",
+          "design:order_service"
+        ],
+        "cited_docs": [
+          "rule:R1",
+          "design:web_app"
+        ],
+        "few_shot_ids": [
+          "fs-wrong-1",
+          "fs-wrong-3",
+          "fs-missing-2"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
     },
     {
       "finding_id": "CCA-0002",
@@ -355,7 +416,7 @@
       "status": "confirmed",
       "detected_by": "graph_matching",
       "rule_id": "DESIGN:component-set",
-      "description": "Package 'analytics' (2 module) có trong mã nguồn nhưng không được mô tả trong kiến trúc thiết kế.",
+      "description": "Package 'analytics' (2 module) có trong mã nguồn nhưng không được mô tả trong kiến trúc thiết kế; không component thiết kế nào dùng tới -> ứng viên code chết.",
       "source_component": "analytics",
       "target_component": "",
       "expected_dependency": "(không có trong thiết kế)",
@@ -383,7 +444,36 @@
         }
       ],
       "recommended_action": "Bổ sung 'analytics' vào tài liệu kiến trúc (nếu là component hợp lệ) hoặc gộp vào component phù hợp; nếu là import tới package không tồn tại, sửa import.",
-      "carried_over": false
+      "carried_over": false,
+      "scenario": "junk",
+      "scenario_detail": "orphan",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "junk",
+        "confidence": 0.6577,
+        "rationale": "Gần nhất với ví dụ fs-junk-1 (confirm): Không có phụ thuộc đi vào package này từ kiến trúc: ứng viên code chết. Tài liệu liên quan: [scenarios#kich-ban-4-code-rac-thiet-ke-khong-co] Bốn kịch bản đối chiếu kiến trúc và mã nguồn - Kịch bản 4 - code rác, thiết kế không có; [erosion_drift#dau-hieu-erosion] Architecture erosion và architecture drift - Dấu hiệu erosion.",
+        "suggested_fix": "Kiểm tra entry point/script; nếu không dùng thì xóa package.",
+        "retrieved_docs": [
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "erosion_drift#dau-hieu-erosion",
+          "scenarios#kich-ban-1-khop-hoan-toan",
+          "scenarios#kich-ban-3-code-thieu-so-voi-thiet-ke"
+        ],
+        "cited_docs": [
+          "scenarios#kich-ban-4-code-rac-thiet-ke-khong-co",
+          "erosion_drift#dau-hieu-erosion"
+        ],
+        "few_shot_ids": [
+          "fs-junk-1",
+          "fs-junk-3",
+          "fs-junk-4"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
     },
     {
       "finding_id": "CCA-0003",
@@ -417,7 +507,36 @@
         }
       ],
       "recommended_action": "Kiểm tra chiều phụ thuộc notification_service -> order_service: thiết kế chỉ cho phép order_service -> notification_service. Tách phần dùng chung ra module riêng hoặc dùng callback/event.",
-      "carried_over": false
+      "carried_over": false,
+      "scenario": "wrong",
+      "scenario_detail": "reverse_dependency",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "wrong",
+        "confidence": 0.8449,
+        "rationale": "Gần nhất với ví dụ fs-wrong-3 (confirm): Phụ thuộc ngược chiều thiết kế tạo chu trình giữa hai service; thiết kế yêu cầu giao tiếp một chiều bằng event. Tài liệu liên quan: [design:notification_service] Thiết kế: Notification Service; [design:order_service] Thiết kế: Order Service.",
+        "suggested_fix": "Gửi dữ liệu cần thiết trong event thay vì để Notification gọi ngược Order Service.",
+        "retrieved_docs": [
+          "design:notification_service",
+          "design:order_service",
+          "rule:R1",
+          "scenarios#kich-ban-2-code-sai-so-voi-thiet-ke"
+        ],
+        "cited_docs": [
+          "design:notification_service",
+          "design:order_service"
+        ],
+        "few_shot_ids": [
+          "fs-wrong-3",
+          "fs-missing-2",
+          "fs-wrong-2"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
     }
   ],
   "drift": {
@@ -450,6 +569,124 @@
       ],
       "missing_components": []
     }
+  },
+  "scenario_report": {
+    "verdict": "mismatch",
+    "primary_scenario": "wrong",
+    "scenarios_present": [
+      "match",
+      "wrong",
+      "junk"
+    ],
+    "counts": {
+      "match": 7,
+      "wrong": 2,
+      "missing": 0,
+      "junk": 1,
+      "uncertain": 0
+    },
+    "match": [
+      {
+        "kind": "component",
+        "source": "web_app",
+        "target": "webapp",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "api_gateway",
+        "target": "gateway",
+        "detail": "core+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "order_service",
+        "target": "orders",
+        "detail": "core+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "notification_service",
+        "target": "notify",
+        "detail": "fuzzy+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "api_gateway",
+        "target": "order_service",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "order_service",
+        "target": "notification_service",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "web_app",
+        "target": "api_gateway",
+        "detail": "convergence",
+        "finding_ids": []
+      }
+    ],
+    "wrong": [
+      {
+        "kind": "dependency",
+        "source": "web_app",
+        "target": "order_service",
+        "detail": "forbidden_dependency",
+        "finding_ids": [
+          "CCA-0001"
+        ]
+      },
+      {
+        "kind": "dependency",
+        "source": "notification_service",
+        "target": "order_service",
+        "detail": "reverse_dependency",
+        "finding_ids": [
+          "CCA-0003"
+        ]
+      }
+    ],
+    "missing": [],
+    "junk": [
+      {
+        "kind": "component",
+        "source": "analytics",
+        "target": "",
+        "detail": "orphan",
+        "finding_ids": [
+          "CCA-0002"
+        ]
+      }
+    ],
+    "uncertain": [],
+    "match_ratio": 0.7,
+    "summary": "Kết luận: KHÔNG khớp; kịch bản chính: code sai so với thiết kế. Tỷ lệ khớp 70% (7 phần tử khớp). Code sai so với thiết kế (2): web_app -> order_service, notification_service -> order_service. Code rác/ngoài kiến trúc (1): analytics (orphan).",
+    "summary_by": "template"
+  },
+  "review": {
+    "mode": "local",
+    "provider": "local-fewshot",
+    "model": "knn-fewshot-v1",
+    "policy": "advisory",
+    "reviewed": 3,
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "fallbacks": 0,
+    "status_changes": 0,
+    "disagreements": 0,
+    "rag_documents": 28,
+    "few_shot_pool": 18,
+    "errors": []
   },
   "statistics": {
     "total_findings": 3,
@@ -569,16 +806,17 @@
     ]
   },
   "performance": {
-    "total_ms": 7.712,
+    "total_ms": 11.106,
     "phase_ms": {
-      "normalize": 0.713,
-      "monitor": 0.12,
-      "analyze": 1.393,
-      "plan": 0.041,
-      "graph_matching": 4.469,
-      "rule_engine_and_drift": 0.947,
-      "execute": 5.423,
-      "knowledge": 0.022
+      "normalize": 0.696,
+      "monitor": 0.086,
+      "analyze": 1.079,
+      "plan": 0.042,
+      "graph_matching": 4.111,
+      "rule_engine_and_drift": 0.716,
+      "execute": 4.833,
+      "review": 4.349,
+      "knowledge": 0.021
     },
     "design_nodes": 6,
     "design_edges": 5,

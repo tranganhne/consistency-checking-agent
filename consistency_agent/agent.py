@@ -17,15 +17,18 @@ from pydantic import ValidationError
 
 from .adapters.architecture_adapter import to_design_model
 from .adapters.code_adapter import to_code_model
+from . import scenarios
 from .adaptive import mape_k
 from .adaptive.knowledge import KnowledgeStore
 from .config import AgentConfig
 from .core.checker import CheckOutput, ConsistencyChecker
 from .core.graph_matching import GraphMatcher, MappingResult
+from .llm.providers import Reviewer, create_reviewer
+from .review import ReviewEngine
 from .schemas.inputs import CheckContext, RuleSet, StrategyDirective
 from .schemas.internal import CodeModel, DesignModel
 from .schemas.outputs import (AdaptationStep, AppliedStrategy, ConsistencyReport, PerformanceMetadata,
-                              Statistics)
+                              ReviewMetadata, ScenarioReport, Statistics)
 
 try:  # LangGraph là tùy chọn
     from langgraph.graph import END, START, StateGraph
@@ -49,6 +52,8 @@ class CCAState(TypedDict, total=False):
     strategy: AppliedStrategy
     mappings: dict[str, MappingResult]
     result: CheckOutput
+    scenario_report: ScenarioReport
+    review_meta: ReviewMetadata
     trace: list[AdaptationStep]
     timings: dict[str, float]
     warnings: list[str]
@@ -61,10 +66,24 @@ def _now() -> str:
 
 
 class ConsistencyCheckingAgent:
-    def __init__(self, config: Optional[AgentConfig] = None, knowledge: Union[KnowledgeStore, str, None, bool] = None
-                 ) -> None:
-        """``knowledge``: KnowledgeStore, đường dẫn SQLite, ``None`` (dùng config.kb_path) hoặc ``False`` (tắt)."""
+    def __init__(self, config: Optional[AgentConfig] = None, knowledge: Union[KnowledgeStore, str, None, bool] = None,
+                 reviewer: Union[Reviewer, str, None, bool] = None) -> None:
+        """``knowledge``: KnowledgeStore, đường dẫn SQLite, ``None`` (dùng config.kb_path) hoặc ``False`` (tắt).
+        ``reviewer``: đối tượng Reviewer, tên provider ("local", "groq", "ollama", ...), ``None`` (theo config /
+        biến CCA_LLM_PROVIDER) hoặc ``False`` (tắt review)."""
         self.cfg = config or AgentConfig()
+        self.reviewer_warning = ""
+        if reviewer is False:
+            self.reviewer: Optional[Reviewer] = None
+        elif reviewer is None or isinstance(reviewer, str):
+            try:
+                self.reviewer = create_reviewer(reviewer or self.cfg.llm_provider)
+            except ValueError as exc:  # thiếu key... -> không chặn agent, dùng bộ cục bộ
+                self.reviewer = create_reviewer("local")
+                self.reviewer_warning = f"Không khởi tạo được LLM ({exc}); dùng RAG + few-shot cục bộ."
+                log.warning(self.reviewer_warning)
+        else:
+            self.reviewer = reviewer
         if knowledge is False:
             self.kb: Optional[KnowledgeStore] = None
         elif isinstance(knowledge, KnowledgeStore):
@@ -96,8 +115,9 @@ class ConsistencyCheckingAgent:
         for comp_id, pkgs in rules.component_mapping.items():
             if comp_id not in design.components:
                 design.warnings.append(f"component_mapping tham chiếu component không tồn tại: '{comp_id}'.")
+        warns = [*design.warnings, *code.warnings] + ([self.reviewer_warning] if self.reviewer_warning else [])
         return {"rules": rules, "directive": directive, "design": design, "code": code, "context": ctx,
-                "warnings": [*design.warnings, *code.warnings], "errors": [],
+                "warnings": warns, "errors": [],
                 "timings": self._timed(s, "normalize", t0), "trace": []}
 
     def node_monitor(self, s: CCAState) -> dict:
@@ -118,7 +138,8 @@ class ConsistencyCheckingAgent:
 
     def node_plan(self, s: CCAState) -> dict:
         t0 = time.perf_counter()
-        strat = mape_k.plan(s["obs"], s["ana"], s.get("directive"), self.cfg)
+        kind = "off" if self.reviewer is None else ("llm" if self.reviewer.is_llm else "local")
+        strat = mape_k.plan(s["obs"], s["ana"], s.get("directive"), self.cfg, kind)
         return {"strategy": strat,
                 "trace": [*s["trace"], AdaptationStep(phase="plan", detail=strat.model_dump())],
                 "timings": self._timed(s, "plan", t0)}
@@ -187,6 +208,27 @@ class ConsistencyCheckingAgent:
         return {"mappings": mappings, "result": result, "timings": timings,
                 "trace": [*s["trace"], AdaptationStep(phase="execute", detail=detail)]}
 
+    def node_review(self, s: CCAState) -> dict:
+        """Phân loại 4 kịch bản + rà soát finding bằng RAG + few-shot + LLM (thuộc pha Execute)."""
+        t0 = time.perf_counter()
+        res, strat = s["result"], s["strategy"]
+        scenarios.apply(res.findings)
+        meta = ReviewMetadata(mode="off", policy=self.cfg.llm_policy if self.cfg.llm_policy in ("advisory", "resolve")
+                              else "advisory")  # type: ignore[arg-type]
+        engine = None
+        if strat.review_mode != "off" and self.reviewer is not None:
+            engine = ReviewEngine(self.reviewer, self.kb, meta.policy, strat.llm_budget)
+            meta = engine.run(res.findings, s["design"], s["rules"], s["context"].project_id, strat.review_scope)
+        rep = scenarios.build_report(res.findings, res.mappings, res.dependencies)
+        if engine is not None:
+            engine.summarize(rep, res.findings, meta)
+        detail = {"step": "scenario_classification+review", "verdict": rep.verdict,
+                  "primary_scenario": rep.primary_scenario, "counts": rep.counts,
+                  **meta.model_dump(include={"mode", "provider", "model", "reviewed", "llm_calls", "cache_hits",
+                                             "fallbacks", "status_changes", "disagreements"})}
+        return {"scenario_report": rep, "review_meta": meta, "timings": self._timed(s, "review", t0),
+                "trace": [*s["trace"], AdaptationStep(phase="execute", detail=detail)]}
+
     def node_knowledge(self, s: CCAState) -> dict:
         t0 = time.perf_counter()
         ctx, res = s["context"], s["result"]
@@ -218,15 +260,17 @@ class ConsistencyCheckingAgent:
         stats = Statistics(**{k: v for k, v in st.items() if k in Statistics.model_fields})
         perf = PerformanceMetadata(
             total_ms=round(sum(v for k, v in s["timings"].items() if k in
-                               ("normalize", "monitor", "analyze", "plan", "execute", "knowledge")), 3),
+                               ("normalize", "monitor", "analyze", "plan", "execute", "review", "knowledge")), 3),
             phase_ms=s["timings"], design_nodes=obs.design_components, design_edges=obs.design_edges,
             code_modules=obs.code_modules, code_dependencies=obs.code_dependencies,
-            internal_dependencies=obs.internal_dependencies, unresolved_imports=obs.unresolved_imports)
+            internal_dependencies=obs.internal_dependencies, unresolved_imports=obs.unresolved_imports,
+            llm_calls=s["review_meta"].llm_calls)
         status = "SUCCESS" if s["code"].status == "SUCCESS" else "PARTIAL"
         report = ConsistencyReport(
             project_id=ctx.project_id, scan_id=ctx.scan_id, commit_hash=ctx.commit_hash, generated_at=_now(),
             status=status, strategy=s["strategy"], adaptation_trace=s["trace"],
             mappings=res.mappings, dependencies=res.dependencies, findings=res.findings, drift=res.drift,
+            scenario_report=s["scenario_report"], review=s["review_meta"],
             statistics=stats, visualization=res.visualization, performance=perf,
             warnings=s["warnings"], errors=s["errors"])
         return {"report": report}
@@ -249,7 +293,7 @@ class ConsistencyCheckingAgent:
         }
 
     # ================================================================ graph
-    NODE_ORDER = ("normalize", "monitor", "analyze", "plan", "execute", "knowledge", "package")
+    NODE_ORDER = ("normalize", "monitor", "analyze", "plan", "execute", "review", "knowledge", "package")
 
     def _build_graph(self):  # pragma: no cover - chỉ chạy khi có langgraph
         g = StateGraph(CCAState)

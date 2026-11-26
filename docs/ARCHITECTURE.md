@@ -75,6 +75,10 @@ consistency_agent/
 │   ├── coordinator.py      # -> CoordinatorInput; <- chỉ thị chiến lược
 │   ├── recommendation.py   # -> RecommendationRequest (Adaptive Recommendation Agent)
 │   └── langgraph_node.py   # node cho workflow 5 agent
+├── scenarios.py            # 4 kịch bản: match / wrong / missing / junk (+ uncertain)
+├── rag/                    # retriever.py (BM25), fewshot.py, corpus/*.md
+├── llm/providers.py        # reviewer: LLM tương thích OpenAI (groq/ollama/openai) hoặc local-fewshot
+├── review.py               # RAG + few-shot + LLM review (cache, ngân sách, policy)
 ├── tools/sca_fallback.py   # sinh envelope định dạng SCA bằng `ast` (khi chưa có tree-sitter)
 ├── agent.py                # Facade + workflow normalize→monitor→analyze→plan→execute→knowledge→package
 └── __main__.py             # CLI
@@ -89,6 +93,7 @@ analyze   : nhỏ/lớn, package nào đổi, thiết kế có đổi, tỷ lệ
 plan      : chọn scope (full/incremental), vùng tập trung, deep matching, ngưỡng tin cậy (P1..P7)
 execute   : Graph Matching → nâng phụ thuộc module lên component → Rule Engine → absence
             → component thiếu/thừa → chu trình → quyết định người dùng → carry-over → drift
+review    : xếp 4 kịch bản; RAG + few-shot + LLM rà soát finding (xem SCENARIOS_RAG_LLM.md)
 knowledge : lưu ánh xạ tự động, chữ ký package, cạnh thực tế, finding, drift
 package   : ConsistencyReport (JSON)
 ```
@@ -127,7 +132,7 @@ suy diễn thành vi phạm.
 |---|---|
 | Python + Pydantic v2 + NetworkX | Trùng stack của cả 4 repo; NetworkX đúng gợi ý Demo tuần 2 (SQLite + NetworkX). |
 | LangGraph **tùy chọn** | Giống Coordinator/Recommendation: chạy được offline trên Windows khi chưa cài LangGraph. |
-| Không gọi LLM | Yêu cầu không dùng API trả phí bắt buộc; mọi chỉ số giải thích được. `performance.llm_calls = 0` để so sánh chi phí với hướng dùng LLM sau này. |
+| LLM chỉ là ý kiến thứ hai, mặc định offline | Không bắt buộc API trả phí; confidence vẫn tính bằng công thức giải thích được; LLM (Groq/Ollama/OpenAI) bật khi cần, có ngân sách + cache; `performance.llm_calls` để so sánh chi phí. |
 | Adapter tách khỏi lõi | AEA/SCA còn đang phát triển; đổi schema chỉ cần sửa adapter. |
 | SQLite cho Knowledge | Không cần server, chạy local Windows, đúng hướng "SQLite + NetworkX" của nhóm. |
 | Fingerprint ổn định (sha1 của loại + nguồn + đích + luật) | Nhớ quyết định của người dùng qua các lần quét. |

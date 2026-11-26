@@ -1,0 +1,619 @@
+{
+  "schema_version": "1.0.0",
+  "agent_name": "Consistency Checking Agent",
+  "project_id": "library-1_match",
+  "scan_id": "scan-1_match",
+  "commit_hash": "",
+  "generated_at": "2026-11-26T17:11:55+00:00",
+  "status": "SUCCESS",
+  "strategy": {
+    "scope": "full",
+    "focus_components": [],
+    "matching_rounds": 3,
+    "deep_matching": false,
+    "confidence_threshold": 0.7,
+    "mapping_accept_threshold": 0.75,
+    "review_mode": "local",
+    "review_scope": "all",
+    "llm_budget": 0,
+    "reasons": [
+      "P2: chưa có lần quét trước trong Knowledge -> quét toàn bộ.",
+      "P8: chưa cấu hình LLM -> review bằng RAG + few-shot cục bộ (offline)."
+    ],
+    "source": "agent"
+  },
+  "adaptation_trace": [
+    {
+      "phase": "monitor",
+      "detail": {
+        "design_components": 7,
+        "design_edges": 7,
+        "code_modules": 10,
+        "code_dependencies": 8,
+        "internal_dependencies": 5,
+        "unresolved_imports": 0,
+        "sca_status": "SUCCESS",
+        "design_avg_confidence": 0.9857,
+        "design_signature": "553992322a49681b",
+        "has_baseline": false,
+        "baseline_scan_id": null,
+        "top_level_packages": 5
+      }
+    },
+    {
+      "phase": "analyze",
+      "detail": {
+        "size_class": "small",
+        "design_changed": false,
+        "changed_packages": [],
+        "change_ratio": 0.0,
+        "ambiguity_ratio": 0.0,
+        "previous_low_confidence_ratio": 0.0,
+        "data_quality": "good",
+        "ambiguous_components": 0,
+        "expected_components": 5
+      }
+    },
+    {
+      "phase": "plan",
+      "detail": {
+        "scope": "full",
+        "focus_components": [],
+        "matching_rounds": 3,
+        "deep_matching": false,
+        "confidence_threshold": 0.7,
+        "mapping_accept_threshold": 0.75,
+        "review_mode": "local",
+        "review_scope": "all",
+        "llm_budget": 0,
+        "reasons": [
+          "P2: chưa có lần quét trước trong Knowledge -> quét toàn bộ.",
+          "P8: chưa cấu hình LLM -> review bằng RAG + few-shot cục bộ (offline)."
+        ],
+        "source": "agent"
+      }
+    },
+    {
+      "phase": "execute",
+      "detail": {
+        "mapping_status": {
+          "not_applicable": 2,
+          "confirmed": 5
+        },
+        "explicit_mappings": 0,
+        "reused_mappings": 0,
+        "rejected_pairs": 0,
+        "rule_engine": {
+          "explicit_rules": 1,
+          "require_rules": 0,
+          "layers": [
+            "presentation",
+            "application",
+            "infrastructure",
+            "domain"
+          ],
+          "default_policy": "design_only",
+          "derived_from_design": true
+        },
+        "findings": 0,
+        "carried_over": 0
+      }
+    },
+    {
+      "phase": "execute",
+      "detail": {
+        "step": "scenario_classification+review",
+        "verdict": "match",
+        "primary_scenario": "match",
+        "counts": {
+          "match": 10,
+          "wrong": 0,
+          "missing": 0,
+          "junk": 0,
+          "uncertain": 0
+        },
+        "mode": "local",
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "reviewed": 0,
+        "llm_calls": 0,
+        "cache_hits": 0,
+        "fallbacks": 0,
+        "status_changes": 0,
+        "disagreements": 0
+      }
+    },
+    {
+      "phase": "knowledge",
+      "detail": {
+        "persisted": false,
+        "reason": "Knowledge bị tắt"
+      }
+    }
+  ],
+  "mappings": [
+    {
+      "design_id": "reader",
+      "design_name": "Bạn đọc",
+      "design_type": "actor",
+      "code_packages": [],
+      "module_count": 0,
+      "confidence": 0.0,
+      "status": "not_applicable",
+      "method": "n/a",
+      "name_score": 0.0,
+      "structure_score": null,
+      "alternatives": [],
+      "reason": "Loại 'actor' mô tả bối cảnh, không kỳ vọng có trong mã nguồn."
+    },
+    {
+      "design_id": "api",
+      "design_name": "API",
+      "design_type": "ui",
+      "code_packages": [
+        "api"
+      ],
+      "module_count": 2,
+      "confidence": 0.955,
+      "status": "confirmed",
+      "method": "exact+structure",
+      "name_score": 1.0,
+      "structure_score": 1.0,
+      "alternatives": [],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "services",
+      "design_name": "Services",
+      "design_type": "service",
+      "code_packages": [
+        "services"
+      ],
+      "module_count": 2,
+      "confidence": 0.955,
+      "status": "confirmed",
+      "method": "exact+structure",
+      "name_score": 1.0,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "repositories",
+          "score": 0.2905
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "repositories",
+      "design_name": "Repositories",
+      "design_type": "service",
+      "code_packages": [
+        "repositories"
+      ],
+      "module_count": 2,
+      "confidence": 0.955,
+      "status": "confirmed",
+      "method": "exact+structure",
+      "name_score": 1.0,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "notifications",
+          "score": 0.4906
+        },
+        {
+          "code_package": "services",
+          "score": 0.441
+        },
+        {
+          "code_package": "models",
+          "score": 0.4015
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "notifications",
+      "design_name": "Notifications",
+      "design_type": "service",
+      "code_packages": [
+        "notifications"
+      ],
+      "module_count": 2,
+      "confidence": 0.955,
+      "status": "confirmed",
+      "method": "exact+structure",
+      "name_score": 1.0,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "repositories",
+          "score": 0.7487
+        },
+        {
+          "code_package": "models",
+          "score": 0.721
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "models",
+      "design_name": "Models",
+      "design_type": "service",
+      "code_packages": [
+        "models"
+      ],
+      "module_count": 2,
+      "confidence": 0.955,
+      "status": "confirmed",
+      "method": "exact+structure",
+      "name_score": 1.0,
+      "structure_score": 1.0,
+      "alternatives": [
+        {
+          "code_package": "repositories",
+          "score": 0.4015
+        },
+        {
+          "code_package": "notifications",
+          "score": 0.3955
+        }
+      ],
+      "reason": "Đủ bằng chứng tên + cấu trúc."
+    },
+    {
+      "design_id": "database",
+      "design_name": "Database",
+      "design_type": "database",
+      "code_packages": [],
+      "module_count": 0,
+      "confidence": 0.0,
+      "status": "not_applicable",
+      "method": "n/a",
+      "name_score": 0.0,
+      "structure_score": null,
+      "alternatives": [],
+      "reason": "Loại 'database' mô tả bối cảnh, không kỳ vọng có trong mã nguồn."
+    }
+  ],
+  "dependencies": [
+    {
+      "source": "api",
+      "target": "services",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:api->services",
+      "occurrences": 1,
+      "evidence": [
+        {
+          "file_path": "api/routes.py",
+          "line_start": 2,
+          "line_end": 2,
+          "statement": "import services.loan_service -> services.loan_service (internal)"
+        }
+      ]
+    },
+    {
+      "source": "repositories",
+      "target": "models",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:repositories->models",
+      "occurrences": 1,
+      "evidence": [
+        {
+          "file_path": "repositories/book_repo.py",
+          "line_start": 4,
+          "line_end": 4,
+          "statement": "import models.book -> models.book (internal)"
+        }
+      ]
+    },
+    {
+      "source": "services",
+      "target": "models",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:services->models",
+      "occurrences": 1,
+      "evidence": [
+        {
+          "file_path": "services/loan_service.py",
+          "line_start": 2,
+          "line_end": 2,
+          "statement": "import models.book -> models.book (internal)"
+        }
+      ]
+    },
+    {
+      "source": "services",
+      "target": "notifications",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:services->notifications",
+      "occurrences": 1,
+      "evidence": [
+        {
+          "file_path": "services/loan_service.py",
+          "line_start": 3,
+          "line_end": 3,
+          "statement": "import notifications.mailer -> notifications.mailer (internal)"
+        }
+      ]
+    },
+    {
+      "source": "services",
+      "target": "repositories",
+      "reflexion": "convergence",
+      "verdict": "allowed",
+      "rule_id": "DESIGN:services->repositories",
+      "occurrences": 1,
+      "evidence": [
+        {
+          "file_path": "services/loan_service.py",
+          "line_start": 4,
+          "line_end": 4,
+          "statement": "import repositories.book_repo -> repositories.book_repo (internal)"
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "drift": {
+    "design_components": 5,
+    "actual_components": 5,
+    "matched_components": 5,
+    "design_dependencies": 5,
+    "actual_dependencies": 5,
+    "convergences": 5,
+    "divergences": 0,
+    "absences": 0,
+    "component_coverage": 1.0,
+    "dependency_conformance": 1.0,
+    "dependency_realization": 1.0,
+    "structural_similarity": 1.0,
+    "drift_score": 0.0,
+    "violation_index": 0.0,
+    "drift_level": "none",
+    "previous_drift_score": null,
+    "drift_trend": null,
+    "changed_relations": {
+      "added_dependencies": [],
+      "removed_dependencies": [],
+      "added_components": [],
+      "missing_components": []
+    }
+  },
+  "scenario_report": {
+    "verdict": "match",
+    "primary_scenario": "match",
+    "scenarios_present": [
+      "match"
+    ],
+    "counts": {
+      "match": 10,
+      "wrong": 0,
+      "missing": 0,
+      "junk": 0,
+      "uncertain": 0
+    },
+    "match": [
+      {
+        "kind": "component",
+        "source": "api",
+        "target": "api",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "services",
+        "target": "services",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "repositories",
+        "target": "repositories",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "notifications",
+        "target": "notifications",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "models",
+        "target": "models",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "api",
+        "target": "services",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "repositories",
+        "target": "models",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "services",
+        "target": "models",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "services",
+        "target": "notifications",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "services",
+        "target": "repositories",
+        "detail": "convergence",
+        "finding_ids": []
+      }
+    ],
+    "wrong": [],
+    "missing": [],
+    "junk": [],
+    "uncertain": [],
+    "match_ratio": 1.0,
+    "summary": "Kịch bản 1 - khớp hoàn toàn: 10 phần tử (component + phụ thuộc) của thiết kế đều có trong code, không có phụ thuộc sai, thiếu hay code ngoài kiến trúc.",
+    "summary_by": "template"
+  },
+  "review": {
+    "mode": "local",
+    "provider": "local-fewshot",
+    "model": "knn-fewshot-v1",
+    "policy": "advisory",
+    "reviewed": 0,
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "fallbacks": 0,
+    "status_changes": 0,
+    "disagreements": 0,
+    "rag_documents": 33,
+    "few_shot_pool": 18,
+    "errors": []
+  },
+  "statistics": {
+    "total_findings": 0,
+    "open_violations": 0,
+    "by_type": {},
+    "by_severity": {},
+    "by_status": {},
+    "valid_dependencies": 5,
+    "invalid_dependencies": 0,
+    "undetermined_dependencies": 0
+  },
+  "visualization": {
+    "nodes": [
+      {
+        "id": "reader",
+        "label": "Bạn đọc",
+        "kind": "design",
+        "status": "context",
+        "layer": null
+      },
+      {
+        "id": "api",
+        "label": "API",
+        "kind": "design",
+        "status": "matched",
+        "layer": "presentation"
+      },
+      {
+        "id": "services",
+        "label": "Services",
+        "kind": "design",
+        "status": "matched",
+        "layer": "application"
+      },
+      {
+        "id": "repositories",
+        "label": "Repositories",
+        "kind": "design",
+        "status": "matched",
+        "layer": "infrastructure"
+      },
+      {
+        "id": "notifications",
+        "label": "Notifications",
+        "kind": "design",
+        "status": "matched",
+        "layer": "infrastructure"
+      },
+      {
+        "id": "models",
+        "label": "Models",
+        "kind": "design",
+        "status": "matched",
+        "layer": "domain"
+      },
+      {
+        "id": "database",
+        "label": "Database",
+        "kind": "design",
+        "status": "context",
+        "layer": null
+      }
+    ],
+    "edges": [
+      {
+        "source": "api",
+        "target": "services",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 1
+      },
+      {
+        "source": "repositories",
+        "target": "models",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 1
+      },
+      {
+        "source": "services",
+        "target": "models",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 1
+      },
+      {
+        "source": "services",
+        "target": "notifications",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 1
+      },
+      {
+        "source": "services",
+        "target": "repositories",
+        "reflexion": "convergence",
+        "verdict": "allowed",
+        "weight": 1
+      }
+    ]
+  },
+  "performance": {
+    "total_ms": 17.388,
+    "phase_ms": {
+      "normalize": 3.387,
+      "monitor": 0.263,
+      "analyze": 2.15,
+      "plan": 0.078,
+      "graph_matching": 3.679,
+      "rule_engine_and_drift": 1.866,
+      "execute": 5.557,
+      "review": 5.926,
+      "knowledge": 0.027
+    },
+    "design_nodes": 7,
+    "design_edges": 7,
+    "code_modules": 10,
+    "code_dependencies": 8,
+    "internal_dependencies": 5,
+    "unresolved_imports": 0,
+    "llm_calls": 0
+  },
+  "warnings": [],
+  "errors": []
+}

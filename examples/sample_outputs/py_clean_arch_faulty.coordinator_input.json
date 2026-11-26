@@ -19,7 +19,7 @@
         "target_component": "-",
         "file": "src/models/pokemon.py",
         "line": 8,
-        "evidence": "[unexpected_component|confirmed] Package 'domain' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc. | import src.domain.order -> domain.order (unresolved_internal)",
+        "evidence": "[unexpected_component|junk|confirmed] Package 'domain' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc. | import src.domain.order -> domain.order (unresolved_internal)",
         "confidence": 0.81,
         "source": "graph_matching"
       },
@@ -32,7 +32,7 @@
         "target_component": "-",
         "file": "src/controllers/graphql/pokemon/mapper.py",
         "line": 13,
-        "evidence": "[unexpected_component|confirmed] Package 'infrastructure' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc. | import src.infrastructure.user_repository -> infrastructure.user_repository (unresolved_internal); import src.infrastructure.database -> infrastructure.database (unresolved_internal)",
+        "evidence": "[unexpected_component|junk|confirmed] Package 'infrastructure' được import nhưng KHÔNG tồn tại trong mã nguồn (package ma), cũng không có trong kiến trúc. | import src.infrastructure.user_repository -> infrastructure.user_repository (unresolved_internal); import src.infrastructure.database -> infrastructure.database (unresolved_internal)",
         "confidence": 0.81,
         "source": "graph_matching"
       },
@@ -45,7 +45,7 @@
         "target_component": "dependency_injection",
         "file": "src/usecases/pokemon.py",
         "line": 2,
-        "evidence": "[layer_violation|confirmed] Layer 'application' (trong) phụ thuộc ngược lên layer 'composition' (ngoài): usecases -> dependency_injection. (2 lần import) | import di.unit_of_work -> di.unit_of_work (internal); import di.unit_of_work -> di.unit_of_work (internal)",
+        "evidence": "[layer_violation|wrong|confirmed] Layer 'application' (trong) phụ thuộc ngược lên layer 'composition' (ngoài): usecases -> dependency_injection. (2 lần import) | import di.unit_of_work -> di.unit_of_work (internal); import di.unit_of_work -> di.unit_of_work (internal)",
         "confidence": 0.7831,
         "source": "rule_engine"
       },
@@ -58,7 +58,7 @@
         "target_component": "infrastructure",
         "file": "src/controllers/graphql/pokemon/mapper.py",
         "line": 13,
-        "evidence": "[unexpected_dependency|needs_review] Phụ thuộc controllers -> infrastructure không có trong kiến trúc thiết kế. (2 lần import) | import src.infrastructure.user_repository -> infrastructure.user_repository (unresolved_internal); import src.infrastructure.database -> infrastructure.database (unresolved_internal)",
+        "evidence": "[unexpected_dependency|junk|needs_review] Phụ thuộc controllers -> infrastructure không có trong kiến trúc thiết kế. (2 lần import) | import src.infrastructure.user_repository -> infrastructure.user_repository (unresolved_internal); import src.infrastructure.database -> infrastructure.database (unresolved_internal)",
         "confidence": 0.4724,
         "source": "rule_engine"
       },
@@ -71,7 +71,7 @@
         "target_component": "domain",
         "file": "src/models/pokemon.py",
         "line": 8,
-        "evidence": "[unexpected_dependency|needs_review] Phụ thuộc entities -> domain không có trong kiến trúc thiết kế. (1 lần import) | import src.domain.order -> domain.order (unresolved_internal)",
+        "evidence": "[unexpected_dependency|junk|needs_review] Phụ thuộc entities -> domain không có trong kiến trúc thiết kế. (1 lần import) | import src.domain.order -> domain.order (unresolved_internal)",
         "confidence": 0.4242,
         "source": "rule_engine"
       }

@@ -56,7 +56,7 @@ def to_coordinator_input(report: ConsistencyReport | dict, baseline_scan_id: Opt
             "target_component": f.target_component or "-",
             "file": f.file_path,
             "line": f.line_number,
-            "evidence": f"[{f.violation_type}|{f.status}] {f.description} | {ev}".strip(" |"),
+            "evidence": f"[{f.violation_type}|{f.scenario or '-'}|{f.status}] {f.description} | {ev}".strip(" |"),
             "confidence": f.confidence_score,
             "source": f.detected_by,
         })
@@ -81,8 +81,16 @@ def to_coordinator_input(report: ConsistencyReport | dict, baseline_scan_id: Opt
     }
 
 
-def directive_from_coordinator(payload: Optional[dict]) -> Optional[StrategyDirective]:
-    """Chuyển gợi ý chiến lược của Coordinator thành StrategyDirective (None nếu không có)."""
-    if not payload:
+def directive_from_coordinator(payload: Optional[dict], notes: Optional[list[str]] = None
+                               ) -> Optional[StrategyDirective]:
+    """Chuyển gợi ý chiến lược của Coordinator thành StrategyDirective (None nếu không có).
+
+    ``notes``: ``strategy_proposal.notes`` của Coordinator. Luật R3 của Coordinator ghi
+    "nên bật kiểm tra lại bằng LLM" khi nhiều finding tin cậy thấp -> CCA bật llm_review.
+    """
+    if not payload and not notes:
         return None
-    return StrategyDirective.model_validate(payload)
+    directive = StrategyDirective.model_validate(payload or {})
+    if notes and any("LLM" in n for n in notes):
+        directive.llm_review = True
+    return directive

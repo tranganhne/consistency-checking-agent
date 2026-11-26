@@ -37,5 +37,11 @@ class AgentConfig:
     ambiguity_deep_ratio: float = 0.30
     # Tỷ lệ finding tin cậy thấp ở lần trước để bật deep matching
     low_conf_deep_ratio: float = 0.30
+    # ---- RAG + few-shot + LLM review
+    # none | local (mặc định, offline, không phải LLM) | groq | ollama | openai | openai_compat
+    llm_provider: str = field(default_factory=lambda: os.getenv("CCA_LLM_PROVIDER", "local"))
+    # advisory: chỉ ghi ý kiến; resolve: LLM thật được nâng needs_review -> confirmed
+    llm_policy: str = field(default_factory=lambda: os.getenv("CCA_LLM_POLICY", "advisory"))
+    llm_max_calls: int = field(default_factory=lambda: _i("CCA_LLM_MAX_CALLS", 20))
     ignore_patterns: list[str] | None = None  # None -> dùng DEFAULT_IGNORE của code_adapter
     source_roots: list[str] | None = None

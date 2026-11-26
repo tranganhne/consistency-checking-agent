@@ -65,6 +65,7 @@ def to_design_model(data: Any, rules: Optional[RuleSet] = None) -> DesignModel:
             expected_in_code=(n.type not in NOT_IN_CODE_TYPES or bool(_hints(n.properties))
                               or n.id in rules.component_mapping),
             code_hints=_hints(n.properties),
+            evidence=n.evidence,
         )
         components[n.id] = comp
         g.add_node(n.id)

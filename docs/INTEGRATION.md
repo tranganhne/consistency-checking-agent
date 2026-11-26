@@ -146,6 +146,14 @@ Báo cáo đầy đủ: `examples/sample_outputs/*.report.json`. Các phần ch�
 }
 ```
 
+### Trường mới (4 kịch bản + review)
+
+Mỗi finding có thêm `scenario` (`match|wrong|missing|junk|uncertain`), `scenario_detail` và `llm_review`
+(`provider, model, is_llm, verdict, scenario, confidence, rationale, suggested_fix, retrieved_docs, cited_docs,
+few_shot_ids, cached`). Báo cáo có thêm `scenario_report` và `review` (thống kê review). Trong `CoordinatorInput`,
+kịch bản được ghi trong chuỗi `evidence`: `[loại|kịch bản|status] ...`. `StrategyDirective` nhận thêm `llm_review`;
+`directive_from_coordinator(payload, notes)` tự bật khi ghi chú của Coordinator đề nghị kiểm tra lại bằng LLM.
+
 ## 6. Đề xuất thay đổi cho agent khác (không bắt buộc)
 
 CCA **không yêu cầu** agent khác sửa gì để chạy được. Các đề xuất sau giúp kết quả tốt hơn:

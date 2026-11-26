@@ -4,7 +4,7 @@
   "project_id": "py-clean-arch",
   "scan_id": "scan-1-clean",
   "commit_hash": "",
-  "generated_at": "2026-11-26T15:48:28+00:00",
+  "generated_at": "2026-11-26T17:11:54+00:00",
   "status": "SUCCESS",
   "strategy": {
     "scope": "full",
@@ -13,8 +13,12 @@
     "deep_matching": false,
     "confidence_threshold": 0.7,
     "mapping_accept_threshold": 0.75,
+    "review_mode": "local",
+    "review_scope": "all",
+    "llm_budget": 0,
     "reasons": [
-      "P2: chưa có lần quét trước trong Knowledge -> quét toàn bộ."
+      "P2: chưa có lần quét trước trong Knowledge -> quét toàn bộ.",
+      "P8: chưa cấu hình LLM -> review bằng RAG + few-shot cục bộ (offline)."
     ],
     "source": "agent"
   },
@@ -59,8 +63,12 @@
         "deep_matching": false,
         "confidence_threshold": 0.7,
         "mapping_accept_threshold": 0.75,
+        "review_mode": "local",
+        "review_scope": "all",
+        "llm_budget": 0,
         "reasons": [
-          "P2: chưa có lần quét trước trong Knowledge -> quét toàn bộ."
+          "P2: chưa có lần quét trước trong Knowledge -> quét toàn bộ.",
+          "P8: chưa cấu hình LLM -> review bằng RAG + few-shot cục bộ (offline)."
         ],
         "source": "agent"
       }
@@ -90,6 +98,30 @@
         },
         "findings": 1,
         "carried_over": 0
+      }
+    },
+    {
+      "phase": "execute",
+      "detail": {
+        "step": "scenario_classification+review",
+        "verdict": "mismatch",
+        "primary_scenario": "wrong",
+        "counts": {
+          "match": 18,
+          "wrong": 1,
+          "missing": 0,
+          "junk": 0,
+          "uncertain": 0
+        },
+        "mode": "local",
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "reviewed": 1,
+        "llm_calls": 0,
+        "cache_hits": 0,
+        "fallbacks": 0,
+        "status_changes": 0,
+        "disagreements": 0
       }
     },
     {
@@ -796,7 +828,36 @@
         }
       ],
       "recommended_action": "Đảo chiều phụ thuộc: định nghĩa interface ở layer trong (usecases) và để layer ngoài (dependency_injection) hiện thực nó (Dependency Inversion).",
-      "carried_over": false
+      "carried_over": false,
+      "scenario": "wrong",
+      "scenario_detail": "layer_violation",
+      "llm_review": {
+        "provider": "local-fewshot",
+        "model": "knn-fewshot-v1",
+        "is_llm": false,
+        "verdict": "confirm",
+        "scenario": "wrong",
+        "confidence": 1.0,
+        "rationale": "Gần nhất với ví dụ fs-wrong-4 (confirm): Use case chỉ cần abstraction nhưng abstraction lại đặt trong module DI chứa driver cụ thể, nên vẫn kéo phụ thuộc ra layer ngoài. Tài liệu liên quan: [design:dependency_injection] Thiết kế: Dependency Injection; [rule:layer:composition] Layer composition.",
+        "suggested_fix": "Chuyển AbstractUnitOfWork vào layer application; DI chỉ hiện thực và lắp ráp.",
+        "retrieved_docs": [
+          "design:dependency_injection",
+          "rule:layer:composition",
+          "rule:layer:application",
+          "design:usecases"
+        ],
+        "cited_docs": [
+          "design:dependency_injection",
+          "rule:layer:composition"
+        ],
+        "few_shot_ids": [
+          "fs-wrong-4",
+          "fs-wrong-2",
+          "fs-junk-7"
+        ],
+        "cached": false,
+        "status_changed": false
+      }
     }
   ],
   "drift": {
@@ -825,6 +886,181 @@
       "added_components": [],
       "missing_components": []
     }
+  },
+  "scenario_report": {
+    "verdict": "mismatch",
+    "primary_scenario": "wrong",
+    "scenarios_present": [
+      "match",
+      "wrong"
+    ],
+    "counts": {
+      "match": 18,
+      "wrong": 1,
+      "missing": 0,
+      "junk": 0,
+      "uncertain": 0
+    },
+    "match": [
+      {
+        "kind": "component",
+        "source": "controllers",
+        "target": "controllers",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "usecases",
+        "target": "usecases",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "repositories",
+        "target": "repositories",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "entities",
+        "target": "models",
+        "detail": "synonym+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "dependency_injection",
+        "target": "di",
+        "detail": "acronym+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "settings",
+        "target": "settings",
+        "detail": "exact+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "component",
+        "source": "shared",
+        "target": "common",
+        "detail": "synonym+structure",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "controllers",
+        "target": "dependency_injection",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "controllers",
+        "target": "entities",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "controllers",
+        "target": "shared",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "controllers",
+        "target": "usecases",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "dependency_injection",
+        "target": "repositories",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "dependency_injection",
+        "target": "settings",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "entities",
+        "target": "shared",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "repositories",
+        "target": "entities",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "repositories",
+        "target": "shared",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "usecases",
+        "target": "entities",
+        "detail": "convergence",
+        "finding_ids": []
+      },
+      {
+        "kind": "dependency",
+        "source": "usecases",
+        "target": "shared",
+        "detail": "convergence",
+        "finding_ids": []
+      }
+    ],
+    "wrong": [
+      {
+        "kind": "dependency",
+        "source": "usecases",
+        "target": "dependency_injection",
+        "detail": "layer_violation",
+        "finding_ids": [
+          "CCA-0001"
+        ]
+      }
+    ],
+    "missing": [],
+    "junk": [],
+    "uncertain": [],
+    "match_ratio": 0.9474,
+    "summary": "Kết luận: KHÔNG khớp; kịch bản chính: code sai so với thiết kế. Tỷ lệ khớp 95% (18 phần tử khớp). Code sai so với thiết kế (1): usecases -> dependency_injection.",
+    "summary_by": "template"
+  },
+  "review": {
+    "mode": "local",
+    "provider": "local-fewshot",
+    "model": "knn-fewshot-v1",
+    "policy": "advisory",
+    "reviewed": 1,
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "fallbacks": 0,
+    "status_changes": 0,
+    "disagreements": 0,
+    "rag_documents": 40,
+    "few_shot_pool": 18,
+    "errors": []
   },
   "statistics": {
     "total_findings": 1,
@@ -996,16 +1232,17 @@
     ]
   },
   "performance": {
-    "total_ms": 60.771,
+    "total_ms": 57.441,
     "phase_ms": {
-      "normalize": 9.704,
-      "monitor": 0.833,
-      "analyze": 4.492,
-      "plan": 0.071,
-      "graph_matching": 39.174,
-      "rule_engine_and_drift": 3.564,
-      "execute": 43.15,
-      "knowledge": 2.521
+      "normalize": 7.403,
+      "monitor": 0.664,
+      "analyze": 3.016,
+      "plan": 0.098,
+      "graph_matching": 35.433,
+      "rule_engine_and_drift": 2.607,
+      "execute": 38.45,
+      "review": 4.845,
+      "knowledge": 2.965
     },
     "design_nodes": 9,
     "design_edges": 13,
